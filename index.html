@@ -3,78 +3,98 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Aristocut Barbershop în Sectorul 4, București. Alege-l pe Daniel, Bogdan sau Cristian și programează-te online pe Fresha.">
-  <meta name="theme-color" content="#22201a">
-  <title>Aristocut Barbershop · București, Sector 4</title>
+  <meta name="description" content="Aristocut Barbershop pe Strada Nițu Vasile 67, Sector 4. Programează-te la Daniel, Bogdan sau Cristian pe Fresha.">
+  <meta name="theme-color" content="#151c17">
+  <title>Aristocut Barbershop · Nițu Vasile 67, București</title>
+  <link rel="preload" href="assets/fonts/instrument-serif.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip" href="#continut">Sari la conținut</a>
   <header class="header" id="sus">
     <div class="wrap header-inner">
-      <a class="wordmark" href="#sus" aria-label="Aristocut Barbershop, începutul paginii">aristocut <span>barbershop</span></a>
+      <a class="wordmark" href="#sus" aria-label="Aristocut Barbershop, începutul paginii">
+        aristocut <span>barbershop</span>
+      </a>
       <nav aria-label="Meniu principal">
         <a href="#servicii">Servicii</a>
         <a href="#echipa">Echipa</a>
         <a href="#locatie">Locație</a>
       </nav>
-      <a class="button button-outline header-book" href="https://l.fresha.com/3wyk6qhjb">Programare</a>
+      <a class="button outline header-book" href="https://l.fresha.com/3wyk6qhjb">Programare</a>
     </div>
   </header>
 
   <main id="continut">
     <section class="hero" aria-labelledby="titlu">
+      <div class="hero-image">
+        <img src="assets/barber-still-life.jpg" width="1536" height="1024" alt="" fetchpriority="high">
+        <span>Imagine de atmosferă</span>
+      </div>
       <div class="wrap hero-inner">
-        <div class="hero-copy">
-          <p class="label hero-date">Locație nouă · Din 2 decembrie</p>
-          <h1 id="titlu">Aristocut <span>Barbershop</span></h1>
-          <p class="hero-address">Strada Nițu Vasile nr. 67<br>București, Sector 4</p>
-          <p class="hero-detail">Alege-ți frizerul și rezervă ora care ți se potrivește.</p>
-          <div class="buttons">
-            <a class="button button-gold" href="https://l.fresha.com/3wyk6qhjb">Programează-te pe Fresha</a>
-            <a class="button button-outline" href="https://www.google.com/maps/dir/?api=1&amp;destination=Strada+Ni%C8%9Bu+Vasile+67%2C+Bucure%C8%99ti">Vezi traseul</a>
-          </div>
-        </div>
-        <div class="brand-art" aria-hidden="true">
-          <img src="assets/logo.jpg" width="1526" height="864" alt="" fetchpriority="high">
+        <p class="label hero-label"><span></span> Frizerie în Sectorul 4</p>
+        <h1 id="titlu">Un salon <em>făcut de noi.</em></h1>
+        <p class="hero-detail">Daniel, Bogdan și Cristian te așteaptă la noul Aristocut, pe <strong>Strada Nițu Vasile nr. 67.</strong></p>
+        <div class="buttons">
+          <a class="button gold" href="https://l.fresha.com/3wyk6qhjb">Programează-te pe Fresha</a>
+          <a class="button outline" href="https://www.google.com/maps/dir/?api=1&amp;destination=Strada+Ni%C8%9Bu+Vasile+67%2C+Bucure%C8%99ti">Vezi traseul</a>
         </div>
       </div>
     </section>
 
-    <section id="servicii" class="paper section">
+    <section class="location-band" aria-labelledby="locatie-noua">
+      <div class="wrap band-inner">
+        <div class="doorplate" aria-hidden="true">67</div>
+        <div>
+          <p class="label band-date">Locație nouă · Din 2 decembrie</p>
+          <h2 id="locatie-noua">Strada Nițu Vasile nr. 67</h2>
+          <p>București, Sector 4 · La aproximativ 300 m de fostul salon</p>
+        </div>
+        <a class="text-link dark-link" href="https://www.google.com/maps/dir/?api=1&amp;destination=Strada+Ni%C8%9Bu+Vasile+67%2C+Bucure%C8%99ti">Indicații în Google Maps</a>
+      </div>
+    </section>
+
+    <section id="servicii" class="service-section section" aria-labelledby="service-title">
       <div class="wrap split">
         <div>
-          <h2>Servicii</h2>
-          <p class="intro">Vezi detaliile și intervalele disponibile pe Fresha.</p>
+          <h2 id="service-title">Meniul de<br><em>frizerie</em></h2>
+          <p class="intro">Alege un serviciu și consultă pe Fresha intervalele disponibile.</p>
         </div>
-        <div>
-          <dl class="service-list" aria-label="Servicii, durate și tarife">
-            <div><dt>Basic</dt><dd>25 min.</dd><dd>50 lei</dd></div>
-            <div><dt>Premium</dt><dd>35 min.</dd><dd>70 lei</dd></div>
-            <div><dt>Ultimate</dt><dd>45 min.</dd><dd>100 lei</dd></div>
-          </dl>
-          <a class="text-link" href="https://www.fresha.com/ro/a/aristocut-barbershop-bucuresti-strada-nitu-vasile-67-n6jltij3">Vezi meniul pe Fresha</a>
+        <div class="menu">
+          <table>
+            <thead><tr><th scope="col">Serviciu</th><th scope="col">Durată</th><th scope="col">Tarif</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Basic</th><td>25 min.</td><td>50 lei</td></tr>
+              <tr><th scope="row">Premium</th><td>35 min.</td><td>70 lei</td></tr>
+              <tr><th scope="row">Ultimate</th><td>45 min.</td><td>100 lei</td></tr>
+            </tbody>
+          </table>
+          <a class="text-link dark-link" href="https://www.fresha.com/ro/a/aristocut-barbershop-bucuresti-strada-nitu-vasile-67-n6jltij3">Vezi meniul pe Fresha</a>
         </div>
       </div>
     </section>
 
-    <section id="echipa" class="team-section section">
+    <section id="echipa" class="team-section section" aria-labelledby="team-title">
       <div class="wrap">
-        <h2>Echipa</h2>
-        <ul class="team-list">
-          <li><span class="initial" aria-hidden="true">D</span><span>Daniel</span></li>
-          <li><span class="initial" aria-hidden="true">B</span><span>Bogdan</span></li>
-          <li><span class="initial" aria-hidden="true">C</span><span>Cristian</span></li>
+        <div class="team-head">
+          <h2 id="team-title">Echipa</h2>
+          <p>Alege frizerul preferat în momentul programării.</p>
+        </div>
+        <ul class="team-list" role="list">
+          <li>Daniel</li>
+          <li>Bogdan</li>
+          <li>Cristian</li>
         </ul>
+        <a class="text-link light-link" href="https://l.fresha.com/3wyk6qhjb">Alege-ți frizerul pe Fresha</a>
       </div>
     </section>
 
-    <section id="locatie" class="paper section">
+    <section id="locatie" class="visit-section section" aria-labelledby="visit-title">
       <div class="wrap split">
         <div>
-          <h2>Unde ne găsești</h2>
+          <h2 id="visit-title">Unde ne găsești</h2>
           <address>Strada Nițu Vasile nr. 67<br>București, Sector 4</address>
-          <a class="button button-dark" href="https://www.google.com/maps/dir/?api=1&amp;destination=Strada+Ni%C8%9Bu+Vasile+67%2C+Bucure%C8%99ti">Vezi traseul în Google Maps</a>
+          <a class="button ink" href="https://www.google.com/maps/dir/?api=1&amp;destination=Strada+Ni%C8%9Bu+Vasile+67%2C+Bucure%C8%99ti">Deschide Google Maps</a>
         </div>
         <div class="hours">
           <h3>Program obișnuit</h3>
@@ -90,9 +110,13 @@
 
   <footer>
     <div class="wrap footer-inner">
-      <p>Aristocut Barbershop</p>
-      <a href="https://l.fresha.com/3wyk6qhjb">Programează-te pe Fresha</a>
+      <img class="footer-logo" src="assets/logo.jpg" alt="Aristocut Barbershop" width="1526" height="864" loading="lazy">
+      <a class="text-link light-link" href="https://l.fresha.com/3wyk6qhjb">Programează-te pe Fresha</a>
     </div>
   </footer>
+  <div class="mobile-actions">
+    <a class="button gold" href="https://l.fresha.com/3wyk6qhjb">Programare</a>
+    <a class="button outline" href="https://www.google.com/maps/dir/?api=1&amp;destination=Strada+Ni%C8%9Bu+Vasile+67%2C+Bucure%C8%99ti">Vezi traseul</a>
+  </div>
 </body>
 </html>
