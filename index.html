@@ -6,8 +6,10 @@
   <meta name="description" content="Aristocut Barbershop pe Strada Nițu Vasile 67, Sector 4. Programează-te la Daniel, Bogdan sau Cristian pe Fresha.">
   <meta name="theme-color" content="#151c17">
   <title>Aristocut Barbershop · Nițu Vasile 67, București</title>
+  <link rel="icon" href="assets/logo.jpg" type="image/jpeg">
   <link rel="preload" href="assets/fonts/instrument-serif.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
+  <script src="booking.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#continut">Sari la conținut</a>
@@ -58,18 +60,38 @@
       <div class="wrap split">
         <div>
           <h2 id="service-title">Meniul de<br><em>frizerie</em></h2>
-          <p class="intro">Alege un serviciu și consultă pe Fresha intervalele disponibile.</p>
+          <p class="intro">Compară cele trei servicii. În Fresha alegi serviciul, frizerul și ora disponibilă.</p>
         </div>
         <div class="menu">
-          <table>
-            <thead><tr><th scope="col">Serviciu</th><th scope="col">Durată</th><th scope="col">Tarif</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">Basic</th><td>25 min.</td><td>50 lei</td></tr>
-              <tr><th scope="row">Premium</th><td>35 min.</td><td>70 lei</td></tr>
-              <tr><th scope="row">Ultimate</th><td>45 min.</td><td>100 lei</td></tr>
-            </tbody>
-          </table>
-          <a class="text-link dark-link" href="https://www.fresha.com/ro/a/aristocut-barbershop-bucuresti-strada-nitu-vasile-67-n6jltij3">Vezi meniul pe Fresha</a>
+          <ul class="service-list" role="list">
+            <li>
+              <div class="service-line">
+                <h3>Basic</h3>
+                <span>25 min. <b>50 lei</b></span>
+              </div>
+              <p>Tuns sau îngrijirea bărbii.</p>
+              <a class="text-link dark-link service-book" href="https://l.fresha.com/3wyk6qhjb"
+                 data-booking-kind="service" data-choice="Basic">Alege Basic în Fresha</a>
+            </li>
+            <li>
+              <div class="service-line">
+                <h3>Premium</h3>
+                <span>35 min. <b>70 lei</b></span>
+              </div>
+              <p>Tuns, spălat, masaj capilar și styling.</p>
+              <a class="text-link dark-link service-book" href="https://l.fresha.com/3wyk6qhjb"
+                 data-booking-kind="service" data-choice="Premium">Alege Premium în Fresha</a>
+            </li>
+            <li>
+              <div class="service-line">
+                <h3>Ultimate</h3>
+                <span>45 min. <b>100 lei</b></span>
+              </div>
+              <p>Consiliere, tuns și barbă, spălat, masaj capilar, styling și loțiune pentru barbă.</p>
+              <a class="text-link dark-link service-book" href="https://l.fresha.com/3wyk6qhjb"
+                 data-booking-kind="service" data-choice="Ultimate">Alege Ultimate în Fresha</a>
+            </li>
+          </ul>
         </div>
       </div>
     </section>
@@ -78,14 +100,55 @@
       <div class="wrap">
         <div class="team-head">
           <h2 id="team-title">Echipa</h2>
-          <p>Alege frizerul preferat în momentul programării.</p>
+          <p>Alege-ți frizerul în Fresha, după ce selectezi serviciul.</p>
         </div>
         <ul class="team-list" role="list">
-          <li>Daniel</li>
-          <li>Bogdan</li>
-          <li>Cristian</li>
+          <li><h3>Daniel</h3><a class="text-link light-link" href="https://l.fresha.com/3wyk6qhjb"
+            data-booking-kind="barber" data-choice="Daniel">Alege-l pe Daniel în Fresha</a></li>
+          <li><h3>Bogdan</h3><a class="text-link light-link" href="https://l.fresha.com/3wyk6qhjb"
+            data-booking-kind="barber" data-choice="Bogdan">Alege-l pe Bogdan în Fresha</a></li>
+          <li><h3>Cristian</h3><a class="text-link light-link" href="https://l.fresha.com/3wyk6qhjb"
+            data-booking-kind="barber" data-choice="Cristian">Alege-l pe Cristian în Fresha</a></li>
         </ul>
-        <a class="text-link light-link" href="https://l.fresha.com/3wyk6qhjb">Alege-ți frizerul pe Fresha</a>
+      </div>
+    </section>
+
+    <section id="stil" class="consultation-section section" aria-labelledby="consultation-title">
+      <div class="wrap">
+        <div class="split">
+          <div>
+            <h2 id="consultation-title">Ce îi spui<br><em>frizerului?</em></h2>
+            <p class="intro">O fotografie de referință ajută. Spune-i ce îți place la ea și cum îți porți părul de obicei.</p>
+          </div>
+          <dl class="consultation-list">
+            <div><dt>Lungimea</dt><dd>Cât vrei să păstrezi deasupra și cât de scurt pe laterale.</dd></div>
+            <div><dt>Conturul</dt><dd>Ce preferi în jurul urechilor, la ceafă și la linia bărbii.</dd></div>
+            <div><dt>Întreținerea</dt><dd>Cât timp vrei să dedici aranjării părului dimineața.</dd></div>
+          </dl>
+        </div>
+        <div class="style-references">
+          <header>
+            <h3>Referințe de stil</h3>
+            <p>Imagini ilustrative</p>
+          </header>
+          <div class="style-grid">
+            <figure>
+              <img src="assets/style-taper.jpg" width="800" height="1000" loading="lazy" decoding="async"
+                   alt="Păr mai lung deasupra, scurtat treptat în jurul tâmplelor și la ceafă">
+              <figcaption>Taper clasic</figcaption>
+            </figure>
+            <figure>
+              <img src="assets/style-crop.jpg" width="800" height="1000" loading="lazy" decoding="async"
+                   alt="Tunsoare scurtă cu breton texturat și laterale scurte">
+              <figcaption>Crop texturat</figcaption>
+            </figure>
+            <figure>
+              <img src="assets/style-part.jpg" width="800" height="1000" loading="lazy" decoding="async"
+                   alt="Păr pieptănat lateral, cu o cărare bine definită">
+              <figcaption>Cărare laterală</figcaption>
+            </figure>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -118,5 +181,15 @@
     <a class="button gold" href="https://l.fresha.com/3wyk6qhjb">Programare</a>
     <a class="button outline" href="https://www.google.com/maps/dir/?api=1&amp;destination=Strada+Ni%C8%9Bu+Vasile+67%2C+Bucure%C8%99ti">Vezi traseul</a>
   </div>
+
+  <dialog class="booking-dialog" aria-labelledby="booking-title" aria-describedby="booking-guide">
+    <p class="label">Nițu Vasile 67 · Sector 4</p>
+    <h2 id="booking-title">Programare</h2>
+    <p id="booking-guide"></p>
+    <div class="booking-actions">
+      <a class="button gold booking-continue" href="https://l.fresha.com/3wyk6qhjb" autofocus>Continuă pe Fresha</a>
+      <form method="dialog"><button class="button outline">Înapoi</button></form>
+    </div>
+  </dialog>
 </body>
 </html>
