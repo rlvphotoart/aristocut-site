@@ -88,8 +88,6 @@ h1 em { display: block; color: var(--brass); }
 .action.outline .ico, .chev { color: var(--quiet); }
 .action.outline .ico { color: var(--cream); }
 .action.compact { min-height: 54px; }
-.moved { color: var(--muted); font-size: 14px; padding-top: 4px; }
-.moved strong { color: var(--cream); font-weight: 600; }
 
 .monogram { display: grid; place-items: center; width: 64px; height: 64px; flex: none; border-radius: 50%; background: radial-gradient(circle at 30% 25%, #2d3a2f, #18201a); border: 1px solid rgb(223 189 128 / .5); color: var(--brass); font: italic 34px/1 var(--serif); }
 .monogram-sm { width: 40px; height: 40px; font-size: 22px; }
@@ -125,7 +123,7 @@ h2 em { color: var(--brass); }
 .barber { scroll-snap-align: start; background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-card); overflow: hidden; display: grid; gap: 12px; align-content: start; padding-bottom: 16px; }
 .barber > :not(.barber-portrait) { margin-inline: 16px; }
 .barber-portrait { aspect-ratio: 4 / 5; display: grid; place-items: center; background: var(--olive); border-bottom: 1px solid var(--hairline); margin-bottom: 4px; }
-.barber-portrait span { font: 400 144px/1 var(--serif); letter-spacing: -2px; color: var(--muted); }
+.barber-portrait span { font: italic 400 144px/1 var(--serif); letter-spacing: -2px; color: var(--brass); }
 .barber-head { display: flex; align-items: center; gap: 14px; }
 .barber-head > div { flex: 1; min-width: 0; }
 .barber h3 { font: 400 30px/1.1 var(--serif); letter-spacing: -.3px; }
@@ -240,8 +238,9 @@ address { font-style: normal; color: var(--muted); font-size: 14px; display: gri
 /* Desktop editorial hero: full-bleed photo, 112px headline bottom-left, actions beside it, status top-right */
 @media (min-width: 1200px) {
   :root { --gutter: 48px; }
+  .wrap { width: min(100% - 2 * var(--gutter), 1280px); }
   .home { position: relative; isolation: isolate; width: 100%; padding-top: 0; }
-  .home-grid { width: min(100% - 2 * var(--gutter), 1080px); margin-inline: auto; min-height: clamp(640px, calc(100svh - 61px), 820px); display: flex; flex-direction: column; justify-content: flex-end; gap: 32px; padding: 120px 0 64px; }
+  .home-grid { width: min(100% - 2 * var(--gutter), 1280px); margin-inline: auto; min-height: clamp(640px, calc(100svh - 61px), 820px); display: flex; flex-direction: column; justify-content: flex-end; gap: 32px; padding: 120px 0 64px; }
   .hero { display: contents; }
   .hero img { object-position: 62% 50%; }
   .hero::after { background:
@@ -254,11 +253,10 @@ address { font-style: normal; color: var(--muted); font-size: 14px; display: gri
   .home-actions .action.primary { flex: 0 1 340px; }
   .home-actions .action.tonal { flex: 0 1 360px; }
   .home-actions .action.outline { flex: none; padding-inline: 24px; }
-  .status-row { position: absolute; top: 32px; right: max(var(--gutter), (100% - 1080px) / 2); gap: 8px; }
+  .status-row { position: absolute; top: 32px; right: max(var(--gutter), (100% - 1280px) / 2); gap: 8px; }
   .home .status { min-height: 44px; padding-inline: 14px 16px; }
   .home .quiet-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--surface); border: 1px solid var(--hairline); color: var(--cream); font-size: 14px; }
   .home .quiet-link:hover { text-decoration: underline; text-underline-offset: 4px; }
-  .moved { flex-basis: 100%; max-width: 64ch; }
 }
 
 /* Installed (standalone) mode: hide install pitch steps */

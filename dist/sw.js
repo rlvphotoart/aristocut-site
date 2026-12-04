@@ -1,6 +1,6 @@
 // Offline support: the page shell is cached so the app opens without signal;
 // booking and maps always go to the network (Fresha, Google Maps).
-const CACHE = 'aristocut-v2';
+const CACHE = 'aristocut-v3';
 const SHELL = [
   './', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
   'assets/barber-still-life.jpg', 'assets/logo.jpg', 'assets/icon-192.png',
