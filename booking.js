@@ -29,3 +29,16 @@ if (typeof bookingDialog.showModal === 'function') {
   bookingDialog.addEventListener('close', () => opener?.focus());
   continueLink.addEventListener('click', () => bookingDialog.close());
 }
+
+// Mobile: show the sticky booking bar only after the hero buttons scroll out of view,
+// so the same two actions never appear twice on the first screen.
+const heroActions = document.querySelector('[data-hero-actions]');
+const mobileActions = document.querySelector('.mobile-actions');
+if (heroActions && mobileActions && 'IntersectionObserver' in window) {
+  mobileActions.classList.add('is-hidden');
+  new IntersectionObserver(([entry]) => {
+    const hidden = entry.isIntersecting || entry.boundingClientRect.top > 0;
+    mobileActions.classList.toggle('is-hidden', hidden);
+    mobileActions.inert = hidden;
+  }).observe(heroActions);
+}
