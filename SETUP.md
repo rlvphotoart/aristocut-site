@@ -137,3 +137,5 @@ Then **Actions → Supabase keep-alive → Run workflow** once to check that it 
 | Brevo Free | 300 emails/day | one email per sign-in on a new device |
 | Google OAuth | free, no billing | no review needed for email/profile scopes |
 | GitHub Actions | free on public repos; 2,000 min/month on private ones | ≈1 minute per month |
+
+> After step 1, also re-add the home-screen shortcut: in `dist/manifest.webmanifest` add `{ "name": "Contul meu", "url": "./cont.html" }` to `shortcuts`. The "Contul meu" button on the home page appears by itself once `dist/config.js` has real values.

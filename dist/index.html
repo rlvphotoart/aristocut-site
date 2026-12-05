@@ -56,7 +56,16 @@
   <link rel="preload" href="assets/fonts/instrument-serif.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script>document.documentElement.classList.replace('no-js', 'js');</script>
+  <script src="config.js" defer></script>
   <script src="app.js" defer></script>
+  <script>
+    // Show "Contul meu" only once Supabase is configured in config.js (see SETUP.md).
+    addEventListener('DOMContentLoaded', () => {
+      const c = window.ARISTOCUT_CONFIG || {};
+      const ok = /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(c.supabaseUrl || '') && !!c.supabaseAnonKey && !/^YOUR-/.test(c.supabaseAnonKey);
+      if (ok) document.querySelectorAll('[data-needs-config]').forEach((el) => { el.hidden = false; });
+    });
+  </script>
 </head>
 <body>
   <a class="skip" href="#continut">Sari la conținut</a>
@@ -73,7 +82,7 @@
         <a href="#aplicatie">Aplicația</a>
       </nav>
       <div class="topbar-end">
-        <a class="acct-link" href="cont.html" aria-label="Contul meu">
+        <a class="acct-link" href="cont.html" aria-label="Contul meu" hidden data-needs-config>
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span>Contul meu</span>
         </a>
         <a class="plate plate-sm" href="#locatie" aria-label="Locația: Strada Nițu Vasile nr. 67">67</a>

@@ -273,6 +273,7 @@ address { font-style: normal; color: var(--muted); font-size: 14px; display: gri
 /* ───────────── Contul meu, /staff, confidențialitate (Option B: accounts + loyalty) ───────────── */
 :root { --hairline-strong: rgb(210 198 177 / .28); --clay: #d08a6e; }
 
+.acct-link[hidden] { display: none; }
 .acct-link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0; border-radius: 999px; color: var(--cream); border: 1px solid var(--hairline-strong); }
 .acct-link .ico { width: 20px; height: 20px; }
 .acct-link span { display: none; }
