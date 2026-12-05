@@ -1,0 +1,100 @@
+// Minimal Supabase client (Auth + RPC + table reads) on plain fetch — no SDK, no CDN, no build step.
+// Covers exactly what Contul meu and /staff need: email code, Google, refresh, sign-out, RPC, select.
+window.Supa = (() => {
+  const cfg = window.ARISTOCUT_CONFIG || {};
+  const URL_OK = /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(cfg.supabaseUrl || '');
+  const KEY_OK = !!cfg.supabaseAnonKey && !/^YOUR-/.test(cfg.supabaseAnonKey);
+  const configured = URL_OK && KEY_OK;
+  const base = cfg.supabaseUrl;
+  const STORE = 'aristocut.session';
+
+  class SupaError extends Error {
+    constructor(message, status) { super(message); this.status = status; }
+  }
+
+  const read = () => { try { return JSON.parse(localStorage.getItem(STORE)); } catch { return null; } };
+  const write = (s) => { try { s ? localStorage.setItem(STORE, JSON.stringify(s)) : localStorage.removeItem(STORE); } catch { /* private mode */ } };
+
+  const request = async (path, { method = 'GET', body, token, headers = {} } = {}) => {
+    if (!configured) throw new SupaError('not_configured', 0);
+    const h = { apikey: cfg.supabaseAnonKey, ...headers };
+    if (token) h.Authorization = `Bearer ${token}`;
+    if (body !== undefined) h['Content-Type'] = 'application/json';
+    let res;
+    try {
+      res = await fetch(base + path, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) });
+    } catch {
+      throw new SupaError('offline', 0);
+    }
+    const text = await res.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+    if (!res.ok) {
+      const msg = (data && (data.message || data.msg || data.error_code || data.error_description || data.error)) || `http_${res.status}`;
+      throw new SupaError(String(msg), res.status);
+    }
+    return data;
+  };
+
+  const store = (d) => {
+    const session = {
+      access_token: d.access_token,
+      refresh_token: d.refresh_token,
+      expires_at: d.expires_at || Math.floor(Date.now() / 1000) + Number(d.expires_in || 3600),
+      user: d.user || null
+    };
+    write(session);
+    return session;
+  };
+
+  let refreshing = null;
+  const session = async () => {
+    const s = read();
+    if (!s) return null;
+    if (s.expires_at - 60 > Date.now() / 1000) return s;
+    refreshing ||= request('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: s.refresh_token } })
+      .then(store)
+      .catch((err) => { if (err.status >= 400 && err.status < 500) write(null); throw err; })
+      .finally(() => { refreshing = null; });
+    return refreshing;
+  };
+
+  // Google returns to this page with #access_token=… (implicit flow). Store it and clean the URL.
+  const consumeRedirect = async () => {
+    if (!location.hash.includes('access_token=') && !location.hash.includes('error=')) return null;
+    const p = new URLSearchParams(location.hash.slice(1));
+    history.replaceState(null, '', location.pathname + location.search);
+    if (p.get('error')) throw new SupaError(p.get('error_description') || p.get('error'), 400);
+    const s = store({ access_token: p.get('access_token'), refresh_token: p.get('refresh_token'), expires_in: p.get('expires_in'), expires_at: Number(p.get('expires_at')) || undefined });
+    s.user = await request('/auth/v1/user', { token: s.access_token });
+    write(s);
+    return s;
+  };
+
+  const authed = async (fn) => {
+    const s = await session();
+    if (!s) throw new SupaError('not_signed_in', 401);
+    return fn(s.access_token);
+  };
+
+  return {
+    configured,
+    SupaError,
+    session,
+    consumeRedirect,
+    sendCode: (email) => request('/auth/v1/otp', { method: 'POST', body: { email, create_user: true } }),
+    verifyCode: async (email, token) => store(await request('/auth/v1/verify', { method: 'POST', body: { type: 'email', email, token } })),
+    signInWithGoogle: (returnTo = location.origin + location.pathname) => {
+      location.href = `${base}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(returnTo)}`;
+    },
+    signOut: async () => {
+      const s = read();
+      write(null);
+      if (s) await request('/auth/v1/logout', { method: 'POST', token: s.access_token }).catch(() => {});
+    },
+    forget: () => write(null),
+    rpc: (name, args = {}) => authed((t) => request(`/rest/v1/rpc/${name}`, { method: 'POST', body: args, token: t })),
+    select: (table, query) => authed((t) => request(`/rest/v1/${table}?${query}`, { token: t })),
+    update: (table, query, patch) => authed((t) => request(`/rest/v1/${table}?${query}`, { method: 'PATCH', body: patch, token: t, headers: { Prefer: 'return=minimal' } }))
+  };
+})();
