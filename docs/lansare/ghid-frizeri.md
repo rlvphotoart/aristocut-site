@@ -4,7 +4,7 @@ O pagină, cinci pași. Clientul îți arată codul QR din **Contul meu**, tu î
 
 ## Înainte de prima zi (o singură dată)
 
-1. Deschide <https://rlvphotoart.github.io/aristocut-site/cont.html>, intră cu emailul tău și bifează acordul.
+1. Deschide <https://rlvphotoart.github.io/aristocut-site/cont.html>, intră cu emailul tău sau cu **Continuă cu Google** și bifează acordul.
 2. Spune-i lui Victor că ai intrat. El îți activează accesul de personal.
 3. Pune pe ecranul telefonului scurtătura către <https://rlvphotoart.github.io/aristocut-site/staff.html> (Recepție).
 
