@@ -190,6 +190,23 @@ other radii.
   location card and app-install block only.
 - **Tab bar (mobile)**: floating pill, 5 items, the active item has a brass fill only for
   "Programare". Other active items use an `olive` fill.
+- **Text field**: 52px, radius 14px, `deep` fill, 1px `ink-subtle` border (5.9:1, meets the 3:1
+  UI rule; `hairline-strong` is too faint for an input edge), label 14/600 `ink` above, hint
+  13px `ink-muted` below. Focus: the brass ring. Error: `closed` border plus a notice.
+  The one-time code field is 28/600 sans, tabular, letter-spaced.
+- **Notice**: `olive` fill, `ink` text, 8px status dot (`closed` error, `success` ok,
+  `ink-subtle` neutral). Text is never coloured.
+- **Account pages** (`cont.html`, `staff.html`, `confidentialitate.html`): same top bar, plus a
+  "Contul meu" link (person icon, label from 768px). Page opener: eyebrow + serif headline
+  (112/72/56px) with one brass italic phrase, then `surface` panels on the 12-column grid
+  (7 + 5 on desktop, stacked on mobile). Sign-in: on mobile the form comes before the rules list.
+- **Points balance**: serif numeral 112px desktop / 72px mobile, tabular. Progress bar 8px
+  pill, `olive` track with an `ink` fill (not brass: brass stays for the action), marks at
+  500 and 700.
+- **Visit QR**: `canvas` modules on an `ink` field with a 4-module quiet zone, radius 14px,
+  max 280px, with the 6-character code underneath in 28/600 tabular sans.
+- **Choice card** (staff): 64px row, 1px `ink-subtle` border, serif 24px name, muted meta
+  right; selected = `olive` fill + `ink` border.
 
 ## Do's and Don'ts
 - Do use one brass action per view and one italic brass phrase per headline.

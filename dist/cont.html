@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ro" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Contul meu la Aristocut: puncte de fidelitate, istoricul vizitelor și codul tău pentru salon.">
+  <meta name="theme-color" content="#151c17">
+  <meta name="color-scheme" content="dark">
+  <title>Contul meu · Aristocut Barbershop</title>
+  <link rel="canonical" href="https://rlvphotoart.github.io/aristocut-site/cont.html">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Aristocut">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="preload" href="assets/fonts/instrument-serif.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.replace('no-js', 'js');</script>
+  <script src="config.js" defer></script>
+  <script src="supa.js" defer></script>
+  <script src="qr.js" defer></script>
+  <script src="ui.js" defer></script>
+  <script src="account.js" defer></script>
+</head>
+<body class="subpage">
+  <a class="skip" href="#continut">Sari la conținut</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="wordmark" href="./" aria-label="Aristocut Barbershop, pagina principală">
+        aristocut <span>barbershop</span>
+      </a>
+      <nav class="desk-nav" aria-label="Meniu principal">
+        <a href="./#servicii">Servicii</a>
+        <a href="./#echipa">Echipa</a>
+        <a href="./#locatie">Locație</a>
+        <a href="./#aplicatie">Aplicația</a>
+      </nav>
+      <div class="topbar-end">
+        <a class="acct-link" href="cont.html" aria-label="Contul meu" aria-current="page">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span>Contul meu</span>
+        </a>
+        <a class="plate plate-sm" href="./#locatie" aria-label="Locația: Strada Nițu Vasile nr. 67">67</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="continut" class="wrap page" aria-live="polite">
+
+    <!-- Loading -->
+    <div data-view="loading">
+      <p class="eyebrow">Contul meu</p>
+      <div class="skeleton" aria-hidden="true"><div></div><div></div></div>
+      <p class="visually-hidden">Se încarcă…</p>
+    </div>
+
+    <!-- Signed out: email code or Google -->
+    <section data-view="signin" hidden aria-labelledby="signin-title" class="signin-grid">
+      <div class="signin-intro">
+        <p class="eyebrow">Contul meu</p>
+        <h1 id="signin-title">Fiecare tuns <em>aduce puncte.</em></h1>
+        <p class="lede">Primești 1 punct pentru fiecare leu plătit la salon. Strângi puncte și primești tunsoarea gratuit.</p>
+      </div>
+      <div class="signin-rules">
+        <ul class="rules" role="list">
+          <li><b>+50</b><span>puncte bun venit la prima vizită confirmată</span></li>
+          <li><b>500</b><span>puncte pentru un Basic gratuit</span></li>
+          <li><b>700</b><span>puncte pentru un Premium gratuit</span></li>
+        </ul>
+        <p class="meta-line mt-16">Punctele expiră la 12 luni după ultima vizită și nu au valoare în bani.</p>
+      </div>
+
+      <div class="panel signin-panel">
+        <div data-step="email">
+          <form class="stack" data-form="email" novalidate>
+            <div class="panel-head">
+              <h2>Intră în cont</h2>
+              <p class="panel-sub">Îți trimitem pe email un cod de 6 cifre. Nu ai nevoie de parolă.</p>
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input class="input" id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="nume@exemplu.ro" required aria-describedby="email-error">
+            </div>
+            <p class="notice" data-tone="error" id="email-error" data-error hidden></p>
+            <button class="btn primary block" type="submit">Trimite codul</button>
+            <p class="divider">sau</p>
+            <button class="btn outline block" type="button" data-google>
+              <svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2A11.9 11.9 0 0 1 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3a12 12 0 0 1-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+              Continuă cu Google
+            </button>
+            <p class="meta-line">Prima dată când intri îți facem contul. Vezi <a class="link" href="confidentialitate.html">nota de confidențialitate</a>.</p>
+          </form>
+        </div>
+
+        <div data-step="code" hidden>
+          <form class="stack" data-form="code" novalidate>
+            <div class="panel-head">
+              <h2>Scrie codul</h2>
+              <p class="panel-sub">L-am trimis la <b data-email-echo></b>. Ajunge în câteva secunde. Dacă nu îl vezi, verifică și Spam.</p>
+            </div>
+            <div class="field">
+              <label for="code">Codul de 6 cifre</label>
+              <input class="input code" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required aria-describedby="code-error">
+            </div>
+            <p class="notice" data-tone="error" id="code-error" data-error hidden></p>
+            <button class="btn primary block" type="submit">Intră în cont</button>
+            <div class="row-actions">
+              <button class="btn text" type="button" data-resend>Trimite din nou</button>
+              <button class="btn text" type="button" data-change-email>Schimbă emailul</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- First sign-in: explicit consent -->
+    <section data-view="consent" hidden aria-labelledby="consent-title">
+      <div class="signin-grid">
+        <div class="signin-intro">
+          <p class="eyebrow">Contul meu</p>
+          <h1 id="consent-title">Încă <em>un pas.</em></h1>
+          <p class="lede">Ca să-ți păstrăm punctele avem nevoie de acordul tău. Numele îl vede frizerul când îți scanează codul.</p>
+        </div>
+        <form class="panel signin-panel" data-form="consent" novalidate>
+          <div class="field">
+            <label for="full-name">Nume</label>
+            <input class="input" id="full-name" name="full_name" autocomplete="name" maxlength="80" placeholder="Prenume și nume">
+          </div>
+          <div class="field">
+            <label for="phone">Telefon <span class="hint">(opțional)</span></label>
+            <input class="input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="07xx xxx xxx" aria-describedby="phone-hint">
+            <p class="hint" id="phone-hint">Nu îl verificăm și nu îți trimitem SMS-uri.</p>
+          </div>
+          <label class="check">
+            <input type="checkbox" name="consent" required aria-describedby="consent-error">
+            <span>Am citit <a href="confidentialitate.html" target="_blank" rel="noopener">nota de confidențialitate</a> și sunt de acord ca Aristocut să-mi păstreze datele contului, vizitele și punctele pentru programul de fidelitate.</span>
+          </label>
+          <p class="notice" data-tone="error" id="consent-error" data-error hidden></p>
+          <button class="btn primary block" type="submit">Activează contul</button>
+          <div class="row-actions">
+            <button class="btn text" type="button" data-decline>Renunț, șterge contul</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Signed in -->
+    <section data-view="account" hidden aria-labelledby="hello">
+      <p class="eyebrow">Contul meu</p>
+      <h1 id="hello">Salut, <em data-first-name>bine ai venit.</em></h1>
+
+      <div class="acct-grid">
+        <div class="panel span-7" aria-labelledby="points-title">
+          <h2 id="points-title">Punctele tale</h2>
+          <p class="balance"><span class="balance-num" data-balance>0</span><span class="balance-unit">puncte</span></p>
+          <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="700" aria-valuenow="0" aria-labelledby="next-reward" data-progress>
+            <div class="progress-fill" data-progress-fill></div>
+            <div class="progress-mark" style="left:calc(500 / 700 * 100%)"><span>500<span class="wide-only"> · Basic</span></span></div>
+            <div class="progress-mark" style="left:calc(100% - 2px)"><span>700<span class="wide-only"> · Premium</span></span></div>
+          </div>
+          <p class="next-reward" id="next-reward" data-next-reward></p>
+          <p class="meta-line" data-expiry></p>
+          <a class="btn primary" href="https://l.fresha.com/3wyk6qhjb">Programează-te <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <div class="panel qr-panel span-5" aria-labelledby="qr-title">
+          <div class="panel-head">
+            <h2 id="qr-title">Codul tău la salon</h2>
+            <p class="panel-sub">Arată-l frizerului la plată. Așa primești punctele.</p>
+          </div>
+          <div class="qr-frame" data-qr></div>
+          <p class="qr-code" data-qr-code aria-label="Codul tău">······</p>
+          <p class="qr-timer" data-qr-timer aria-live="off"></p>
+          <p class="notice" data-tone="error" data-qr-error hidden></p>
+        </div>
+
+        <div class="panel span-7" aria-labelledby="history-title">
+          <h2 id="history-title">Istoric</h2>
+          <ul class="history" role="list" data-history></ul>
+          <p class="empty" data-history-empty hidden>Încă nu ai nicio vizită. După prima tunsoare confirmată o vezi aici, cu +50 puncte bun venit.</p>
+          <details class="fine">
+            <summary>Regulamentul pe scurt</summary>
+            <ul>
+              <li>1 punct pentru fiecare leu plătit pentru Basic (50 lei), Premium (70 lei) sau Ultimate (100 lei).</li>
+              <li>+50 puncte bun venit la prima vizită confirmată.</li>
+              <li>500 puncte: un Basic gratuit. 700 puncte: un Premium gratuit.</li>
+              <li>Punctele le confirmă frizerul la salon, o singură dată pe zi.</li>
+              <li>Punctele expiră la 12 luni după ultima vizită. Nu au valoare în bani și nu se transferă.</li>
+            </ul>
+          </details>
+        </div>
+
+        <div class="stack span-5">
+          <form class="panel" data-form="profile" aria-labelledby="profile-title" novalidate>
+            <h2 id="profile-title">Datele tale</h2>
+            <p class="panel-sub" data-email></p>
+            <div class="field">
+              <label for="p-name">Nume</label>
+              <input class="input" id="p-name" name="full_name" autocomplete="name" maxlength="80">
+            </div>
+            <div class="field">
+              <label for="p-phone">Telefon <span class="hint">(opțional, neverificat)</span></label>
+              <input class="input" id="p-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24">
+            </div>
+            <p class="notice" data-profile-msg hidden></p>
+            <button class="btn secondary" type="submit">Salvează</button>
+          </form>
+
+          <div class="panel" aria-labelledby="privacy-title">
+            <h2 id="privacy-title">Confidențialitate</h2>
+            <p class="panel-sub">Păstrăm datele 12 luni după ultima vizită. Le poți descărca sau șterge oricând. <a class="link" href="confidentialitate.html">Nota completă</a></p>
+            <div class="row-actions">
+              <button class="btn outline" type="button" data-export>Descarcă datele mele</button>
+              <button class="btn outline" type="button" data-delete>Șterge contul</button>
+            </div>
+            <button class="btn text" type="button" data-signout>Ieși din cont</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Not configured yet (placeholders in config.js) -->
+    <section data-view="setup" hidden aria-labelledby="setup-title">
+      <p class="eyebrow">Contul meu</p>
+      <h1 id="setup-title">Vine <em>în curând.</em></h1>
+      <p class="lede">Programul de fidelitate Aristocut pornește în curând. Până atunci, programarea rămâne în Fresha.</p>
+      <p class="mt-32"><a class="btn primary" href="https://l.fresha.com/3wyk6qhjb">Programează-te <span aria-hidden="true">↗</span></a></p>
+    </section>
+  </main>
+
+  <dialog class="sheet" data-delete-sheet aria-labelledby="delete-title">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <p class="eyebrow">Ștergere definitivă</p>
+    <h2 id="delete-title">Ștergi contul?</h2>
+    <p class="sheet-details">Se șterg contul, istoricul vizitelor și toate punctele, inclusiv cele nefolosite. Nu le mai putem recupera.</p>
+    <div class="sheet-actions">
+      <button class="btn outline block" type="button" data-delete-confirm>Da, șterge contul</button>
+      <form method="dialog"><button class="btn secondary block">Păstrează contul</button></form>
+    </div>
+  </dialog>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <img class="footer-logo" src="assets/logo.jpg" alt="Aristocut Barbershop" width="1526" height="864" loading="lazy">
+      <p>Strada Nițu Vasile nr. 67 · București, Sector 4 · <a class="link" href="confidentialitate.html">Confidențialitate</a></p>
+    </div>
+  </footer>
+
+  <nav class="tabbar" aria-label="Navigare rapidă">
+    <a href="./#acasa"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1v-8Z"/></svg>Acasă</a>
+    <a href="./#servicii"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2.6"/><circle cx="6" cy="17" r="2.6"/><path d="M8.2 8.4 20 17M8.2 15.6 20 7"/></svg>Servicii</a>
+    <a class="tab-book" href="https://l.fresha.com/3wyk6qhjb"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>Programare</a>
+    <a href="./#echipa"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 19a6 6 0 0 1 12 0M15 14.5a5 5 0 0 1 6 4.5"/></svg>Echipa</a>
+    <a href="./#locatie"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>Locație</a>
+  </nav>
+</body>
+</html>

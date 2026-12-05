@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ro" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#151c17">
+  <meta name="color-scheme" content="dark">
+  <title>Recepție · Aristocut</title>
+  <link rel="icon" href="assets/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/instrument-serif.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.replace('no-js', 'js');</script>
+  <script src="config.js" defer></script>
+  <script src="supa.js" defer></script>
+  <script src="ui.js" defer></script>
+  <script src="staff.js" defer></script>
+</head>
+<body class="subpage staff">
+  <a class="skip" href="#continut">Sari la conținut</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="wordmark" href="./" aria-label="Aristocut Barbershop, pagina principală">
+        aristocut <span>recepție</span>
+      </a>
+      <div class="topbar-end">
+        <button class="btn text" type="button" data-signout hidden>Ieși</button>
+        <span class="plate plate-sm" aria-hidden="true">67</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="continut" class="wrap page">
+    <div data-view="loading">
+      <p class="eyebrow">Recepție</p>
+      <div class="skeleton" aria-hidden="true"><div></div><div></div></div>
+    </div>
+
+    <section data-view="setup" hidden aria-labelledby="setup-title">
+      <p class="eyebrow">Recepție</p>
+      <h1 id="setup-title">Încă <em>neconfigurat.</em></h1>
+      <p class="lede">Completează adresa proiectului Supabase și cheia publică în config.js. Pașii sunt în SETUP.md.</p>
+    </section>
+
+    <section data-view="signin" hidden aria-labelledby="signin-title" class="signin-grid">
+      <div class="signin-intro">
+        <p class="eyebrow">Doar pentru personal</p>
+        <h1 id="signin-title">Recepție <em>Aristocut.</em></h1>
+        <p class="lede">Scanezi codul clientului, alegi serviciul și confirmi. Punctele se calculează singure.</p>
+      </div>
+      <div class="panel signin-panel">
+        <div data-step="email">
+          <form class="stack" data-form="email" novalidate>
+            <div class="panel-head">
+              <h2>Intră în cont</h2>
+              <p class="panel-sub">Cu emailul de personal. Îți trimitem un cod de 6 cifre.</p>
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input class="input" id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required aria-describedby="email-error">
+            </div>
+            <p class="notice" data-tone="error" id="email-error" data-error hidden></p>
+            <button class="btn primary block" type="submit">Trimite codul</button>
+            <p class="divider">sau</p>
+            <button class="btn outline block" type="button" data-google>
+              <svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2A11.9 11.9 0 0 1 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3a12 12 0 0 1-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+              Continuă cu Google
+            </button>
+          </form>
+        </div>
+        <div data-step="code" hidden>
+          <form class="stack" data-form="code" novalidate>
+            <div class="panel-head">
+              <h2>Scrie codul</h2>
+              <p class="panel-sub">L-am trimis la <b data-email-echo></b>.</p>
+            </div>
+            <div class="field">
+              <label for="code">Codul de 6 cifre</label>
+              <input class="input code" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required aria-describedby="code-error">
+            </div>
+            <p class="notice" data-tone="error" id="code-error" data-error hidden></p>
+            <button class="btn primary block" type="submit">Intră</button>
+            <div class="row-actions">
+              <button class="btn text" type="button" data-resend>Trimite din nou</button>
+              <button class="btn text" type="button" data-change-email>Schimbă emailul</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section data-view="denied" hidden aria-labelledby="denied-title">
+      <p class="eyebrow">Recepție</p>
+      <h1 id="denied-title">Doar pentru <em>personal.</em></h1>
+      <p class="lede">Contul <b data-denied-email></b> nu are acces aici. Dacă lucrezi la Aristocut, cere-i lui Victor să-ți activeze rolul de personal.</p>
+      <p class="mt-32"><a class="btn secondary" href="cont.html">Mergi la Contul meu</a></p>
+    </section>
+
+    <section data-view="desk" hidden aria-labelledby="desk-title">
+      <p class="eyebrow">Recepție</p>
+      <h1 id="desk-title" class="desk-title">Confirmă <em>o vizită.</em></h1>
+
+      <div class="acct-grid">
+        <div class="panel span-5" aria-labelledby="scan-title">
+          <h2 id="scan-title">Codul clientului</h2>
+          <div class="scanner" data-scanner>
+            <video data-video playsinline muted></video>
+            <div class="scanner-idle">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>
+              <span data-scanner-hint>Clientul deschide Contul meu și îți arată codul QR.</span>
+              <button class="btn secondary" type="button" data-camera>Pornește camera</button>
+            </div>
+          </div>
+          <form class="stack" data-form="lookup" novalidate>
+            <div class="field">
+              <label for="visit-code">Sau scrie codul de sub QR</label>
+              <div class="inline-field">
+                <input class="input code-sm" id="visit-code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="7" placeholder="K7MP2Q" aria-describedby="lookup-error">
+                <button class="btn outline" type="submit">Caută</button>
+              </div>
+            </div>
+            <p class="notice" data-tone="error" id="lookup-error" hidden></p>
+          </form>
+        </div>
+
+        <div class="span-7 stack">
+          <div class="panel" data-client-empty>
+            <h2>Niciun client încă</h2>
+            <p class="panel-sub">După scanare vezi aici numele clientului și punctele lui. Alegi serviciul plătit sau recompensa, apoi confirmi.</p>
+          </div>
+
+          <form class="panel" data-form="confirm" hidden aria-labelledby="client-name" novalidate>
+            <div class="client-head">
+              <h2 id="client-name" data-client-name></h2>
+              <p data-client-meta></p>
+            </div>
+            <p class="notice" data-today hidden>Vizita plătită de azi e deja confirmată. Poți folosi doar o recompensă.</p>
+            <fieldset class="choices" data-services>
+              <legend class="field-legend">Vizită plătită</legend>
+            </fieldset>
+            <fieldset class="choices" data-rewards>
+              <legend class="field-legend">Sau folosește o recompensă</legend>
+            </fieldset>
+            <p class="notice" data-tone="error" id="confirm-error" hidden></p>
+            <button class="btn primary block" type="submit" data-confirm disabled>Alege serviciul</button>
+            <div class="row-actions"><button class="btn text" type="button" data-reset>Anulează</button></div>
+          </form>
+
+          <div class="panel result" data-result hidden tabindex="-1" aria-labelledby="result-title">
+            <p class="eyebrow" data-result-eyebrow>Confirmat</p>
+            <h2 id="result-title" data-result-title></h2>
+            <p class="panel-sub" data-result-sub></p>
+            <p class="balance"><span class="balance-num" data-result-balance>0</span><span class="balance-unit">puncte în cont</span></p>
+            <button class="btn secondary" type="button" data-next>Clientul următor</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
