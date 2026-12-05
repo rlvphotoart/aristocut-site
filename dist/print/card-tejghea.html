@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#101610">
+  <meta name="color-scheme" content="dark">
+  <title>Card de tejghea A5 · Aristocut</title>
+  <link rel="icon" href="../assets/icon-192.png" type="image/png">
+  <link rel="preload" href="../assets/fonts/instrument-serif.ttf" as="font" type="font/ttf" crossorigin>
+  <style>
+    /* A5 counter card for the loyalty programme. Tokens from DESIGN.md (Atelier). */
+    @font-face { font-family: 'Instrument Serif'; src: url('../assets/fonts/instrument-serif.ttf') format('truetype'); font-style: normal; font-display: block; }
+    @font-face { font-family: 'Instrument Serif'; src: url('../assets/fonts/instrument-serif-italic.ttf') format('truetype'); font-style: italic; font-display: block; }
+
+    :root {
+      --deep: #101610;
+      --canvas: #151c17;
+      --surface: #1d261f;
+      --olive: #263128;
+      --hairline: rgb(210 198 177 / .16);
+      --hairline-strong: rgb(210 198 177 / .28);
+      --ink: #f7efdf;
+      --ink-muted: #d2c6b1;
+      --ink-subtle: #8e9585;
+      --primary: #dfbd80;
+      --primary-hover: #e9cd96;
+      --on-primary: #222820;
+      --on-plate: #272315;
+      --brass-grad: linear-gradient(135deg, #f5e0b5, #dfbd80 55%, #b38750);
+      --serif: 'Instrument Serif', 'Times New Roman', serif;
+      --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, sans-serif;
+      --r-ctrl: 14px;
+      --r-card: 18px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { margin: 0; background: var(--deep); color: var(--ink); font: 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+    h1, h2, p, ol { margin: 0; }
+    :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+
+    /* ---------- Screen-only toolbar ---------- */
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 24px; padding: 24px 20px; }
+    .toolbar p { color: var(--ink-muted); font-size: 14px; line-height: 1.45; max-width: 46ch; }
+    .toolbar b { color: var(--ink); font-weight: 600; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 24px; border: 0; border-radius: var(--r-ctrl); background: var(--primary); color: var(--on-primary); font: 600 17px/1.3 var(--sans); cursor: pointer; transition: transform .12s ease, background-color .12s ease; }
+    .btn:hover { background: var(--primary-hover); }
+    .btn:active { transform: scale(.98); }
+    .stage { display: flex; justify-content: center; padding: 0 16px 64px; }
+
+    /* ---------- The card: 148 × 210 mm ---------- */
+    .sheet {
+      position: relative; display: flex; flex-direction: column;
+      width: 148mm; height: 210mm; flex: none; overflow: hidden;
+      padding: 32px; background: var(--canvas);
+      border: 1px solid var(--hairline);
+    }
+    /* Double inner rule, echoing the "67" plate. */
+    .sheet::before { content: ''; position: absolute; inset: 12px; border: 1px solid var(--hairline); pointer-events: none; }
+
+    .head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 20px; border-bottom: 1px solid var(--hairline); }
+    .wordmark { display: flex; align-items: baseline; gap: 8px; font: 31px/1 var(--serif); letter-spacing: -.01em; }
+    .eyebrow { font: 650 11px/1 var(--sans); letter-spacing: 2.2px; text-transform: uppercase; color: var(--primary); }
+    .plate { display: inline-grid; place-items: center; min-width: 64px; height: 56px; padding: 2px 8px 0; background: var(--brass-grad); color: var(--on-plate); border: 1px solid #8e7040; outline: 1px solid rgb(39 35 21 / .35); outline-offset: -5px; font: 40px/1 var(--serif); border-radius: 3px; box-shadow: 0 2px 10px rgb(0 0 0 / .35); }
+
+    .opener { padding: 24px 0 20px; }
+    .opener .eyebrow { margin-bottom: 12px; }
+    h1 { font: 400 56px/.95 var(--serif); letter-spacing: -1px; }
+    h1 em { display: block; color: var(--primary); }
+    .lede { margin-top: 12px; color: var(--ink-muted); font-size: 16px; max-width: 40ch; }
+
+    .body { display: grid; grid-template-columns: 196px 1fr; gap: 24px; align-items: start; }
+    .qr { display: grid; gap: 12px; }
+    .qr-frame { border-radius: var(--r-ctrl); overflow: hidden; line-height: 0; }
+    .qr-frame svg { width: 100%; height: auto; display: block; }
+    .qr-caption { font: 600 14px/1.3 var(--sans); }
+    .qr-url { color: var(--ink-subtle); font-size: 12px; line-height: 1.35; }
+
+    .rules { list-style: none; padding: 0; border-top: 1px solid var(--hairline); }
+    .rules li { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--hairline); }
+    .rules li:last-child { border-bottom: 0; }
+    .rules .num { font: 30px/1 var(--serif); letter-spacing: -.3px; font-variant-numeric: tabular-nums; }
+    .rules .txt { color: var(--ink-muted); font-size: 14px; line-height: 1.35; }
+    .rules .txt b { color: var(--ink); font-weight: 600; }
+
+    .foot { margin-top: auto; display: grid; gap: 12px; padding-top: 16px; border-top: 1px solid var(--hairline); }
+    .steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; counter-reset: step; }
+    .steps li { counter-increment: step; color: var(--ink-muted); font-size: 13px; line-height: 1.35; }
+    .steps li::before { content: counter(step); display: block; margin-bottom: 4px; font: 24px/1 var(--serif); color: var(--ink); }
+    .address { color: var(--ink-subtle); font-size: 12px; }
+
+    @media print {
+      @page { size: A5 portrait; margin: 0; }
+      html, body { background: var(--canvas); }
+      .toolbar { display: none; }
+      .stage { padding: 0; display: block; }
+      .sheet { border: 0; zoom: 1 !important; break-inside: avoid; }
+    }
+    @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button class="btn" type="button" onclick="window.print()">Tipărește cardul</button>
+    <p><b>Format A5, vertical, fără margini.</b> În fereastra de tipărire bifează „Grafică de fundal” (Background graphics), altfel fundalul închis nu apare.</p>
+  </div>
+
+  <main class="stage">
+    <article class="sheet" aria-labelledby="card-title">
+      <header class="head">
+        <p class="wordmark">aristocut <span class="eyebrow">barbershop</span></p>
+        <span class="plate" aria-hidden="true">67</span>
+      </header>
+
+      <section class="opener">
+        <p class="eyebrow">Contul meu · puncte</p>
+        <h1 id="card-title">Fiecare tunsoare <em>adună puncte.</em></h1>
+        <p class="lede">Fă-ți cont gratuit, arată codul tău la plată și tunsorile următoare pot fi din partea casei.</p>
+      </section>
+
+      <div class="body">
+        <div class="qr">
+          <div class="qr-frame"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" shape-rendering="crispEdges" role="img" aria-label="Cod QR către Contul meu Aristocut"><rect width="41" height="41" fill="#f7efdf"/><path fill="#151c17" d="M4 4h7v1h-7zM14 4h1v1h-1zM16 4h2v1h-2zM21 4h4v1h-4zM27 4h1v1h-1zM30 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM13 5h3v1h-3zM17 5h4v1h-4zM24 5h1v1h-1zM26 5h1v1h-1zM28 5h1v1h-1zM30 5h1v1h-1zM36 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM12 6h1v1h-1zM16 6h2v1h-2zM20 6h1v1h-1zM23 6h4v1h-4zM28 6h1v1h-1zM30 6h1v1h-1zM32 6h3v1h-3zM36 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h1v1h-1zM14 7h2v1h-2zM18 7h1v1h-1zM20 7h2v1h-2zM26 7h3v1h-3zM30 7h1v1h-1zM32 7h3v1h-3zM36 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h2v1h-2zM19 8h1v1h-1zM21 8h4v1h-4zM27 8h2v1h-2zM30 8h1v1h-1zM32 8h3v1h-3zM36 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h2v1h-2zM15 9h1v1h-1zM17 9h4v1h-4zM22 9h1v1h-1zM26 9h1v1h-1zM30 9h1v1h-1zM36 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h7v1h-7zM12 11h1v1h-1zM14 11h2v1h-2zM18 11h2v1h-2zM24 11h3v1h-3zM4 12h1v1h-1zM6 12h5v1h-5zM14 12h2v1h-2zM17 12h3v1h-3zM21 12h1v1h-1zM26 12h1v1h-1zM28 12h1v1h-1zM30 12h5v1h-5zM5 13h3v1h-3zM9 13h1v1h-1zM11 13h1v1h-1zM14 13h3v1h-3zM20 13h2v1h-2zM23 13h5v1h-5zM30 13h2v1h-2zM33 13h4v1h-4zM5 14h1v1h-1zM10 14h2v1h-2zM13 14h2v1h-2zM16 14h1v1h-1zM19 14h2v1h-2zM28 14h2v1h-2zM32 14h1v1h-1zM34 14h2v1h-2zM4 15h1v1h-1zM7 15h1v1h-1zM9 15h1v1h-1zM11 15h3v1h-3zM15 15h2v1h-2zM18 15h2v1h-2zM22 15h5v1h-5zM28 15h1v1h-1zM32 15h4v1h-4zM4 16h3v1h-3zM8 16h1v1h-1zM10 16h2v1h-2zM13 16h2v1h-2zM16 16h1v1h-1zM22 16h3v1h-3zM26 16h1v1h-1zM28 16h1v1h-1zM32 16h2v1h-2zM36 16h1v1h-1zM6 17h1v1h-1zM8 17h1v1h-1zM11 17h1v1h-1zM18 17h3v1h-3zM22 17h4v1h-4zM27 17h1v1h-1zM30 17h1v1h-1zM34 17h3v1h-3zM5 18h1v1h-1zM7 18h1v1h-1zM10 18h1v1h-1zM13 18h1v1h-1zM17 18h1v1h-1zM25 18h2v1h-2zM28 18h3v1h-3zM33 18h1v1h-1zM35 18h1v1h-1zM5 19h2v1h-2zM8 19h2v1h-2zM13 19h2v1h-2zM16 19h2v1h-2zM20 19h1v1h-1zM22 19h1v1h-1zM25 19h1v1h-1zM29 19h2v1h-2zM33 19h2v1h-2zM6 20h7v1h-7zM17 20h1v1h-1zM21 20h1v1h-1zM23 20h1v1h-1zM26 20h1v1h-1zM29 20h1v1h-1zM31 20h3v1h-3zM36 20h1v1h-1zM4 21h3v1h-3zM12 21h1v1h-1zM16 21h1v1h-1zM20 21h4v1h-4zM27 21h1v1h-1zM29 21h3v1h-3zM33 21h2v1h-2zM36 21h1v1h-1zM5 22h4v1h-4zM10 22h1v1h-1zM12 22h1v1h-1zM15 22h1v1h-1zM17 22h1v1h-1zM19 22h1v1h-1zM21 22h1v1h-1zM26 22h1v1h-1zM28 22h5v1h-5zM34 22h2v1h-2zM4 23h2v1h-2zM8 23h1v1h-1zM14 23h5v1h-5zM20 23h3v1h-3zM24 23h4v1h-4zM29 23h1v1h-1zM31 23h4v1h-4zM36 23h1v1h-1zM4 24h1v1h-1zM6 24h2v1h-2zM10 24h3v1h-3zM14 24h2v1h-2zM17 24h1v1h-1zM20 24h1v1h-1zM26 24h1v1h-1zM29 24h1v1h-1zM32 24h2v1h-2zM4 25h1v1h-1zM9 25h1v1h-1zM12 25h1v1h-1zM14 25h6v1h-6zM21 25h4v1h-4zM27 25h1v1h-1zM29 25h2v1h-2zM33 25h2v1h-2zM36 25h1v1h-1zM4 26h1v1h-1zM7 26h1v1h-1zM10 26h1v1h-1zM12 26h2v1h-2zM16 26h1v1h-1zM19 26h2v1h-2zM22 26h1v1h-1zM26 26h1v1h-1zM32 26h1v1h-1zM34 26h2v1h-2zM4 27h1v1h-1zM13 27h2v1h-2zM19 27h1v1h-1zM22 27h5v1h-5zM28 27h1v1h-1zM30 27h2v1h-2zM33 27h2v1h-2zM36 27h1v1h-1zM4 28h1v1h-1zM6 28h2v1h-2zM9 28h2v1h-2zM12 28h1v1h-1zM15 28h1v1h-1zM19 28h1v1h-1zM21 28h1v1h-1zM23 28h2v1h-2zM26 28h7v1h-7zM35 28h1v1h-1zM12 29h1v1h-1zM17 29h1v1h-1zM23 29h2v1h-2zM27 29h2v1h-2zM32 29h1v1h-1zM34 29h3v1h-3zM4 30h7v1h-7zM13 30h3v1h-3zM17 30h3v1h-3zM22 30h1v1h-1zM26 30h3v1h-3zM30 30h1v1h-1zM32 30h1v1h-1zM34 30h2v1h-2zM4 31h1v1h-1zM10 31h1v1h-1zM12 31h3v1h-3zM16 31h1v1h-1zM23 31h1v1h-1zM25 31h1v1h-1zM27 31h2v1h-2zM32 31h4v1h-4zM4 32h1v1h-1zM6 32h3v1h-3zM10 32h1v1h-1zM12 32h2v1h-2zM15 32h1v1h-1zM18 32h2v1h-2zM22 32h1v1h-1zM26 32h1v1h-1zM28 32h6v1h-6zM4 33h1v1h-1zM6 33h3v1h-3zM10 33h1v1h-1zM12 33h1v1h-1zM14 33h1v1h-1zM17 33h4v1h-4zM23 33h1v1h-1zM25 33h2v1h-2zM28 33h2v1h-2zM32 33h2v1h-2zM35 33h2v1h-2zM4 34h1v1h-1zM6 34h3v1h-3zM10 34h1v1h-1zM12 34h1v1h-1zM14 34h3v1h-3zM18 34h1v1h-1zM25 34h1v1h-1zM27 34h1v1h-1zM30 34h2v1h-2zM33 34h1v1h-1zM4 35h1v1h-1zM10 35h1v1h-1zM20 35h1v1h-1zM24 35h3v1h-3zM32 35h3v1h-3zM4 36h7v1h-7zM12 36h2v1h-2zM16 36h1v1h-1zM18 36h1v1h-1zM21 36h1v1h-1zM24 36h1v1h-1zM26 36h6v1h-6zM35 36h1v1h-1z"/></svg></div>
+          <p class="qr-caption">Scanează cu camera telefonului</p>
+          <p class="qr-url">rlvphotoart.github.io/<br>aristocut-site/cont.html</p>
+        </div>
+
+        <ol class="rules" aria-label="Regulile punctelor">
+          <li><span class="num">1</span><span class="txt"><b>punct</b> pentru fiecare leu plătit</span></li>
+          <li><span class="num">+50</span><span class="txt"><b>bun venit</b> la prima vizită confirmată</span></li>
+          <li><span class="num">500</span><span class="txt">puncte = <b>Basic gratuit</b></span></li>
+          <li><span class="num">700</span><span class="txt">puncte = <b>Premium gratuit</b></span></li>
+          <li><span class="num">12</span><span class="txt"><b>luni</b> după ultima vizită, apoi punctele expiră</span></li>
+        </ol>
+      </div>
+
+      <footer class="foot">
+        <ol class="steps" aria-label="Cum funcționează">
+          <li>Scanezi codul și intri cu emailul sau cu Google.</li>
+          <li>La plată îi arăți frizerului codul QR din cont.</li>
+          <li>Punctele apar imediat în Contul meu.</li>
+        </ol>
+        <p class="address">Strada Nițu Vasile nr.&nbsp;67, București · Punctele nu au valoare în bani și nu se transferă.</p>
+      </footer>
+    </article>
+  </main>
+
+  <script>
+    // On narrow screens, shrink the preview to fit. Printing always uses the real A5 size.
+    (() => {
+      const sheet = document.querySelector('.sheet');
+      const fit = () => {
+        sheet.style.zoom = '';
+        const s = Math.min(1, (document.documentElement.clientWidth - 32) / sheet.offsetWidth);
+        if (s < 1) sheet.style.zoom = s.toFixed(3);
+      };
+      fit();
+      addEventListener('resize', fit);
+    })();
+  </script>
+</body>
+</html>
