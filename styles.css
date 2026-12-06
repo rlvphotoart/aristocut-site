@@ -453,3 +453,61 @@ body:not(:has(.tabbar)) .footer-inner { padding-bottom: calc(28px + env(safe-are
   .btn[aria-busy="true"]::after { animation: none; }
 }
 .staff .acct-grid { align-items: start; }
+
+/* ───────────── Clubul Aristocut: rebook, next haircut, style card, levels, invite (Dec 2026) ───────────── */
+.rebook { display: grid; gap: 8px; justify-items: start; }
+.next-when { font: 400 30px/1.1 var(--serif); letter-spacing: -.3px; color: var(--cream); }
+.next-when::first-letter { text-transform: uppercase; }
+
+.style-card { display: grid; gap: 12px; }
+.style-note { font-size: 17px; line-height: 1.5; color: var(--cream); padding-left: 16px; border-left: 2px solid var(--hairline-strong); }
+.style-note.is-empty { color: var(--muted); font-size: 15px; }
+.style-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.style-photos:empty { display: none; }
+.style-photos figure { display: grid; gap: 8px; align-content: start; }
+.style-photos img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--r-ctrl); border: 1px solid var(--hairline); background: var(--olive); }
+.style-older { list-style: none; padding: 0 !important; display: grid; gap: 0 !important; margin-top: 8px !important; }
+.style-older li { display: grid; gap: 4px; padding: 12px 0; border-top: 1px solid var(--hairline); color: var(--cream); font-size: 15px; }
+.style-older li:first-child { border-top: 0; }
+.style-older small { color: var(--muted); font-size: 13px; }
+.check.small { grid-template-columns: 20px 1fr; gap: 8px; font-size: 13px; }
+.check.small input { width: 18px; height: 18px; }
+
+.levels { list-style: none; padding: 0; display: grid; border-top: 1px solid var(--hairline); }
+.levels li { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 14px 12px; border-bottom: 1px solid var(--hairline); }
+.levels b { font: 400 24px/1.1 var(--serif); color: var(--cream); }
+.levels span { grid-column: 1; font-size: 13px; color: var(--muted); }
+.levels small { grid-row: 1 / span 2; grid-column: 2; align-self: center; text-align: right; font-size: 14px; color: var(--muted); max-width: 18ch; }
+.levels li.is-current { background: var(--olive); border-radius: var(--r-ctrl); border-bottom-color: transparent; }
+.levels li.is-current b::after { content: 'Nivelul tău'; display: block; margin-top: 6px; font: 650 11px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--brass); }
+.levels li.is-current small { color: var(--cream); }
+.perks { list-style: none; padding: 0; display: grid; gap: 10px; }
+.perks li { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: baseline; font-size: 15px; color: var(--muted); }
+.perks b { font: 400 24px/1 var(--serif); color: var(--cream); font-variant-numeric: tabular-nums; }
+
+fieldset.field { border: 0; padding: 0; margin: 0; min-width: 0; }
+fieldset.field legend { padding: 0; margin-bottom: 8px; }
+.inline-field.three { grid-template-columns: 5.5em 1fr auto; }
+select.input { appearance: none; -webkit-appearance: none; padding-right: 36px; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; background-size: 6px 6px; background-repeat: no-repeat; }
+.invite-code { text-align: center; padding: 16px 0 16px .3em; border-radius: var(--r-ctrl); background: var(--deep); border: 1px dashed var(--hairline-strong); }
+
+/* Staff: barber picker, last style card, style form */
+.barbers { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0; }
+.barbers legend { margin-bottom: 8px; padding: 0; }
+.barber-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--quiet); cursor: pointer; font-weight: 600; }
+.barber-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.barber-chip:has(input:checked) { background: var(--olive); border-color: var(--cream); }
+.barber-chip:has(input:focus-visible) { outline: 3px solid var(--brass); outline-offset: 3px; }
+.last-style { display: grid; gap: 10px; padding: 16px; border-radius: var(--r-ctrl); background: var(--deep); border: 1px solid var(--hairline); }
+.last-style .style-photos { grid-template-columns: repeat(2, minmax(0, 120px)); }
+.bonus-line { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+textarea.input { min-height: 104px; padding: 14px 16px; resize: vertical; line-height: 1.45; }
+.photo-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.photo-slot { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 5; border-radius: var(--r-ctrl); border: 1px dashed var(--quiet); color: var(--muted); font-size: 14px; text-align: center; padding: 12px; overflow: hidden; cursor: pointer; }
+.photo-slot input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.photo-slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.photo-slot .slot-remove { position: absolute; top: 8px; right: 8px; z-index: 1; min-height: 36px; padding: 0 12px; border-radius: 999px; background: rgb(16 22 16 / .85); color: var(--cream); font-size: 13px; font-weight: 600; }
+
+@media (min-width: 760px) {
+  .style-photos { grid-template-columns: repeat(2, minmax(0, 220px)); }
+}

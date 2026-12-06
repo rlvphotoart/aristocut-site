@@ -135,6 +135,10 @@
   const writeFavs = (list) => { try { localStorage.setItem(KEY, list.join(',')); } catch { /* private mode */ } };
 
   const favAction = document.querySelector('[data-favourite-action]');
+  // Signed-in clients see "Din nou: Premium cu Daniel" here instead (summary cached by Contul meu / home-account.js).
+  let summary = window.Club ? Club.cachedSummary() : null;
+  const rebook = () => (window.Club && window.Supa?.hasSession?.() ? Club.rebook(summary) : null);
+
   const renderFavs = () => {
     const favs = readFavs();
     for (const card of document.querySelectorAll('.barber')) {
@@ -148,7 +152,19 @@
     }
     const first = favs[0];
     const initial = favAction.querySelector('[data-favourite-initial]');
-    if (first) {
+    const again = rebook();
+    if (again) {
+      favAction.href = FRESHA;
+      favAction.querySelector('[data-favourite-title]').textContent = `Din nou: ${again.title}`;
+      const last = summary.last_visit.at;
+      favAction.querySelector('[data-favourite-sub]').textContent = Club.isDue(summary)
+        ? `E timpul pentru tuns · ultima dată ${Club.weeksAgo(last)}`
+        : `Ultima dată pe ${Club.date(last)}`;
+      initial.textContent = (again.barber || again.service)[0];
+      favAction.dataset.barber = again.barber || '';
+      favAction.dataset.rebook = 'true';
+    } else if (first) {
+      delete favAction.dataset.rebook;
       favAction.href = FRESHA;
       favAction.querySelector('[data-favourite-title]').textContent = `Cu frizerul meu · ${first}`;
       favAction.querySelector('[data-favourite-sub]').textContent = `În Fresha, alege-l pe ${first}.`;
@@ -160,15 +176,30 @@
       favAction.querySelector('[data-favourite-sub]').textContent = 'Alege-ți frizerul preferat din Echipa.';
       initial.innerHTML = '<svg class="ico heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>';
       delete favAction.dataset.barber;
+      delete favAction.dataset.rebook;
     }
   };
 
   favAction.addEventListener('click', (event) => {
+    if (favAction.dataset.rebook) {
+      const again = rebook();
+      if (!again) return;
+      event.preventDefault();
+      openSheet({
+        eyebrow: 'Din nou',
+        title: again.title,
+        details: 'Linkul Fresha este comun pentru tot salonul. Iată ce alegi acolo:',
+        step2: again.steps[0],
+        step3: again.steps[1]
+      }, favAction);
+      return;
+    }
     const name = favAction.dataset.barber;
     if (!name) return; // scrolls to Echipa
     event.preventDefault();
     openBarber(name, favAction);
   });
+  document.addEventListener('aristocut:summary', (event) => { summary = event.detail; renderFavs(); });
 
   for (const card of document.querySelectorAll('.barber')) {
     card.querySelector('.heart-btn').addEventListener('click', () => {

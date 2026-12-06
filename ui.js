@@ -18,7 +18,20 @@ window.AristoUI = (() => {
     service_unknown: 'Alege un serviciu.',
     reward_unknown: 'Alege o recompensă.',
     already_today: 'Vizita de azi a acestui client e deja confirmată.',
-    not_enough_points: 'Clientul nu are destule puncte pentru recompensa aleasă.'
+    not_enough_points: 'Clientul nu are destule puncte pentru recompensa aleasă.',
+    // Clubul Aristocut (supabase/migrations/20261206000001_club_style_reminders.sql)
+    barber_unknown: 'Alege frizerul din listă.',
+    visit_closed: 'Fișa se poate completa doar în 24 de ore de la vizită.',
+    photos_not_allowed: 'Clientul n-a permis poze. Le poate activa din Contul meu, la Fișa ta de stil.',
+    photos_full: 'Fișa are deja 2 poze. Șterge una ca să adaugi alta.',
+    photo_invalid: 'Poza nu a putut fi citită. Încearcă din nou, cu camera telefonului.',
+    photo_unknown: 'Poza nu mai există.',
+    birthday_invalid: 'Data nu există. Verifică ziua și luna.',
+    birthday_locked: 'Ziua de naștere e deja salvată. Pentru o corectură, întreabă la salon.',
+    invite_unknown: 'Codul de invitație nu există. Verifică literele și cifrele.',
+    invite_self: 'Nu poți folosi propriul cod de invitație.',
+    invite_too_late: 'Codul de invitație se poate folosi doar înainte de prima vizită.',
+    invite_already: 'Ai folosit deja un cod de invitație.'
   };
   const message = (err) => {
     const key = String(err?.message || '');

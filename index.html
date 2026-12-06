@@ -57,7 +57,10 @@
   <link rel="stylesheet" href="styles.css">
   <script>document.documentElement.classList.replace('no-js', 'js');</script>
   <script src="config.js" defer></script>
+  <script src="supa.js" defer></script>
+  <script src="club.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="home-account.js" defer></script>
   <script>
     // Show "Contul meu" only once Supabase is configured in config.js (see SETUP.md).
     addEventListener('DOMContentLoaded', () => {
@@ -217,6 +220,15 @@
         </figure>
       </div>
       <p class="footnote">Spune-i frizerului ce îți place la fotografie, cât vrei să păstrezi deasupra și cât timp vrei să dedici aranjării dimineața.</p>
+    </section>
+
+    <!-- Din salon: client photos the barber picked and the client allowed (filled by home-account.js) -->
+    <section id="din-salon" class="wrap block" aria-labelledby="salon-titlu" hidden>
+      <div class="block-head">
+        <h2 id="salon-titlu">Din salon</h2>
+        <p>Tunsori făcute la noi, arătate cu acordul clienților.</p>
+      </div>
+      <div class="ideas gallery" role="list" data-gallery></div>
     </section>
 
     <!-- Locație -->
