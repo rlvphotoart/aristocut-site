@@ -15,6 +15,7 @@
   <script src="config.js" defer></script>
   <script src="supa.js" defer></script>
   <script src="ui.js" defer></script>
+  <script src="club.js" defer></script>
   <script src="staff.js" defer></script>
 </head>
 <body class="subpage staff">
@@ -137,12 +138,22 @@
               <p data-client-meta></p>
             </div>
             <p class="notice" data-today hidden>Vizita plătită de azi e deja confirmată. Poți folosi doar o recompensă.</p>
+            <p class="notice" data-tone="ok" data-bday-note hidden>E luna în care își serbează ziua. Urează-i „La mulți ani”.</p>
+            <div class="last-style" data-last-style hidden>
+              <p class="eyebrow" data-last-style-meta>Data trecută</p>
+              <p class="style-note" data-last-style-note></p>
+              <div class="style-photos" data-last-style-photos></div>
+            </div>
+            <fieldset class="barbers" data-barbers hidden>
+              <legend class="field-legend">Tuns de</legend>
+            </fieldset>
             <fieldset class="choices" data-services>
               <legend class="field-legend">Vizită plătită</legend>
             </fieldset>
             <fieldset class="choices" data-rewards>
               <legend class="field-legend">Sau folosește o recompensă</legend>
             </fieldset>
+            <p class="bonus-line" data-bonus-line hidden></p>
             <p class="notice" data-tone="error" id="confirm-error" hidden></p>
             <button class="btn primary block" type="submit" data-confirm disabled>Alege serviciul</button>
             <div class="row-actions"><button class="btn text" type="button" data-reset>Anulează</button></div>
@@ -153,7 +164,27 @@
             <h2 id="result-title" data-result-title></h2>
             <p class="panel-sub" data-result-sub></p>
             <p class="balance"><span class="balance-num" data-result-balance>0</span><span class="balance-unit">puncte în cont</span></p>
-            <button class="btn secondary" type="button" data-next>Clientul următor</button>
+
+            <form class="stack style-form" data-form="style" novalidate>
+              <p class="eyebrow">Fișa de stil</p>
+              <div class="field">
+                <label for="style-note">Ce i-ai făcut</label>
+                <textarea class="input" id="style-note" name="note" maxlength="600" placeholder="2 pe laterale, 3 cm sus, barbă conturată" aria-describedby="style-note-hint"></textarea>
+                <p class="hint" id="style-note-hint">Clientul vede nota în Contul meu și o vede și colegul data viitoare. Scrie doar despre tunsoare.</p>
+              </div>
+              <div class="stack" data-photo-area hidden>
+                <div class="photo-slots" data-photo-slots></div>
+                <label class="check small"><input type="checkbox" name="pick"><span>Poza e bună pentru galeria de pe site. Apare doar dacă și clientul e de acord.</span></label>
+              </div>
+              <p class="notice" data-photo-off hidden>Clientul n-a permis poze în fișă. Le poate activa din Contul meu.</p>
+              <p class="notice" data-style-msg hidden></p>
+              <button class="btn secondary" type="submit">Salvează fișa</button>
+            </form>
+
+            <div class="row-actions">
+              <button class="btn outline" type="button" data-next>Clientul următor</button>
+              <a class="btn text" href="certificat.html">Certificat „Primul tuns”</a>
+            </div>
           </div>
         </div>
       </div>

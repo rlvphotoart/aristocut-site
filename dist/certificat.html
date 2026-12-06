@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ro" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#151c17">
+  <meta name="color-scheme" content="dark">
+  <title>Certificat „Primul tuns” · Aristocut</title>
+  <link rel="icon" href="assets/icon-192.png" type="image/png">
+  <link rel="preload" href="assets/fonts/instrument-serif.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/instrument-serif-italic.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .cert-grid { display: grid; gap: 24px; margin-top: 32px; }
+    .cert-preview { width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: var(--r-card); border: 1px solid var(--hairline); background: var(--deep); }
+    @media (min-width: 760px) { .cert-grid { grid-template-columns: 5fr 7fr; gap: 32px; margin-top: 48px; align-items: start; } }
+  </style>
+  <script>document.documentElement.classList.replace('no-js', 'js');</script>
+  <script src="certificat.js" defer></script>
+</head>
+<body class="subpage staff">
+  <a class="skip" href="#continut">Sari la conținut</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="wordmark" href="staff.html" aria-label="Înapoi la Recepție">aristocut <span>recepție</span></a>
+      <div class="topbar-end"><span class="plate plate-sm" aria-hidden="true">67</span></div>
+    </div>
+  </header>
+
+  <main id="continut" class="wrap page">
+    <p class="eyebrow">Pentru cei mici</p>
+    <h1>Primul <em>tuns.</em></h1>
+    <p class="lede">Scrie prenumele copilului și descarcă certificatul ca poză, pentru părinți. Nimic din ce scrii aici nu se salvează.</p>
+
+    <div class="cert-grid">
+      <form class="panel" data-form="cert" novalidate>
+        <div class="field">
+          <label for="c-name">Prenumele copilului</label>
+          <input class="input" id="c-name" name="name" maxlength="24" autocomplete="off" placeholder="Matei" required>
+        </div>
+        <div class="field">
+          <label for="c-date">Data</label>
+          <input class="input" id="c-date" name="date" type="date" required>
+        </div>
+        <div class="field">
+          <label for="c-barber">Frizerul</label>
+          <input class="input" id="c-barber" name="barber" maxlength="24" autocomplete="off" placeholder="Daniel">
+        </div>
+        <p class="notice" data-tone="error" data-cert-error hidden></p>
+        <button class="btn primary block" type="submit" data-cert-save>Descarcă certificatul</button>
+        <p class="meta-line">Pe telefon se deschide meniul de partajare, ca să-l trimiți direct părinților pe WhatsApp.</p>
+      </form>
+      <canvas class="cert-preview" width="1080" height="1350" role="img" aria-label="Previzualizarea certificatului" data-cert></canvas>
+    </div>
+  </main>
+</body>
+</html>

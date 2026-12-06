@@ -139,3 +139,43 @@ Then **Actions → Supabase keep-alive → Run workflow** once to check that it 
 | GitHub Actions | free on public repos; 2,000 min/month on private ones | ≈1 minute per month |
 
 > After step 1, also re-add the home-screen shortcut: in `dist/manifest.webmanifest` add `{ "name": "Contul meu", "url": "./cont.html" }` to `shortcuts`. The "Contul meu" button on the home page appears by itself once `dist/config.js` has real values.
+
+---
+
+## 8. Update: Clubul Aristocut (December 2026, ≈5 min)
+
+Adds rebooking in one tap, the next-haircut reminder, the style card with optional photos, Club levels,
+the rhythm/birthday/invite bonuses, the "Din salon" gallery and the "Primul tuns" certificate.
+Everything stays on the free plans: no new service, no Storage bucket, no Edge Function.
+
+**Order matters: run the SQL first, then publish the site.** The new pages call functions that don't exist
+until the SQL has run.
+
+1. Supabase → **SQL Editor** → **New query** → paste the whole of
+   `supabase/migrations/20261206000001_club_style_reminders.sql` → **Run**. It should end with
+   "Success. No rows returned". It only adds tables, columns and functions; existing accounts, visits and
+   points stay as they are (old visits get their barber filled in from who confirmed them).
+2. Merge the pull request (GitHub Pages publishes `dist/`).
+3. Check on a phone: open Contul meu as a test client, tick **Frizerul poate adăuga poze**; on the staff phone
+   scan the test code, pick **Tuns de**, confirm, write a note, add a photo, **Salvează fișa**; the client
+   sees the style card and **Din nou: … cu …**.
+
+### Changing the Club numbers
+All bonus values live in one row, `public.club_settings` (Table Editor → club_settings), and the points are
+computed from it. If you change a number, also update the two places where the rules are written out for
+clients: the "Regulamentul pe scurt" list in `dist/cont.html` and "Regulamentul punctelor" in
+`dist/confidentialitate.html`.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `rhythm_days` / `rhythm_bonus` | 35 / 15 | +15 points when a paid visit comes within 35 days of the previous one |
+| `regular_from` / `regular_bonus` | 3 / 10 | Obișnuit from 3 visits in 12 months, +10 per paid visit |
+| `house_from` / `house_bonus` | 8 / 20 | Membru al casei from 8 visits in 12 months, +20 per paid visit |
+| `birthday_bonus` | 50 | first paid visit in the birthday month, once a year, if the date was saved ≥ 30 days earlier |
+| `invite_bonus` / `invite_yearly` | 50 / 10 | both get +50 at the friend's first visit; at most 10 invites a year per client |
+
+### Storage budget
+Style photos are stored in the database (compressed to ~30–60 KB each), not in Supabase Storage, because
+account deletion and the 12-month clean-up run in SQL and Storage files can't be deleted from SQL. Only the
+latest visit's photos are kept per client (plus any the client made public), so 2,000 clients with photos use
+roughly 100–200 MB of the 500 MB free database.

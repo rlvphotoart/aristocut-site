@@ -1,5 +1,6 @@
 // Minimal Supabase client (Auth + RPC + table reads) on plain fetch — no SDK, no CDN, no build step.
-// Covers exactly what Contul meu and /staff need: email code, Google, refresh, sign-out, RPC, select.
+// Covers exactly what Contul meu, /staff and the home page need: email code, Google, refresh, sign-out,
+// RPC (signed-in or public), select.
 window.Supa = (() => {
   const cfg = window.ARISTOCUT_CONFIG || {};
   const URL_OK = /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(cfg.supabaseUrl || '');
@@ -7,13 +8,19 @@ window.Supa = (() => {
   const configured = URL_OK && KEY_OK;
   const base = cfg.supabaseUrl;
   const STORE = 'aristocut.session';
+  const SUMMARY = 'aristocut.summary';   // last Contul meu summary, cached for the home page
 
   class SupaError extends Error {
     constructor(message, status) { super(message); this.status = status; }
   }
 
   const read = () => { try { return JSON.parse(localStorage.getItem(STORE)); } catch { return null; } };
-  const write = (s) => { try { s ? localStorage.setItem(STORE, JSON.stringify(s)) : localStorage.removeItem(STORE); } catch { /* private mode */ } };
+  const write = (s) => {
+    try {
+      if (s) localStorage.setItem(STORE, JSON.stringify(s));
+      else { localStorage.removeItem(STORE); localStorage.removeItem(SUMMARY); }
+    } catch { /* private mode */ }
+  };
 
   const request = async (path, { method = 'GET', body, token, headers = {} } = {}) => {
     if (!configured) throw new SupaError('not_configured', 0);
@@ -93,7 +100,9 @@ window.Supa = (() => {
       if (s) await request('/auth/v1/logout', { method: 'POST', token: s.access_token }).catch(() => {});
     },
     forget: () => write(null),
+    hasSession: () => !!read(),
     rpc: (name, args = {}) => authed((t) => request(`/rest/v1/rpc/${name}`, { method: 'POST', body: args, token: t })),
+    rpcPublic: (name, args = {}) => request(`/rest/v1/rpc/${name}`, { method: 'POST', body: args }),
     select: (table, query) => authed((t) => request(`/rest/v1/${table}?${query}`, { token: t })),
     update: (table, query, patch) => authed((t) => request(`/rest/v1/${table}?${query}`, { method: 'PATCH', body: patch, token: t, headers: { Prefer: 'return=minimal' } }))
   };

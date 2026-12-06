@@ -21,6 +21,7 @@
   <script src="supa.js" defer></script>
   <script src="qr.js" defer></script>
   <script src="ui.js" defer></script>
+  <script src="club.js" defer></script>
   <script src="account.js" defer></script>
 </head>
 <body class="subpage">
@@ -132,6 +133,11 @@
             <input class="input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="07xx xxx xxx" aria-describedby="phone-hint">
             <p class="hint" id="phone-hint">Nu îl verificăm și nu îți trimitem SMS-uri.</p>
           </div>
+          <div class="field">
+            <label for="invite-code">Cod de la un prieten <span class="hint">(opțional)</span></label>
+            <input class="input code-sm" id="invite-code" name="invite" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="7" placeholder="K7MP2Q" aria-describedby="invite-hint">
+            <p class="hint" id="invite-hint">Dacă ai primit o invitație, la prima vizită primiți amândoi +50 puncte.</p>
+          </div>
           <label class="check">
             <input type="checkbox" name="consent" required aria-describedby="consent-error">
             <span>Am citit <a href="confidentialitate.html" target="_blank" rel="noopener">nota de confidențialitate</a> și sunt de acord ca Aristocut să-mi păstreze datele contului, vizitele și punctele pentru programul de fidelitate.</span>
@@ -160,8 +166,12 @@
             <div class="progress-mark" style="left:calc(100% - 2px)"><span>700<span class="wide-only"> · Premium</span></span></div>
           </div>
           <p class="next-reward" id="next-reward" data-next-reward></p>
+          <p class="notice" data-next-bonus hidden></p>
           <p class="meta-line" data-expiry></p>
-          <a class="btn primary" href="https://l.fresha.com/3wyk6qhjb">Programează-te <span aria-hidden="true">↗</span></a>
+          <div class="rebook">
+            <a class="btn primary" href="https://l.fresha.com/3wyk6qhjb" data-rebook>Programează-te <span aria-hidden="true">↗</span></a>
+            <p class="meta-line" data-rebook-hint hidden></p>
+          </div>
         </div>
 
         <div class="panel qr-panel span-5" aria-labelledby="qr-title">
@@ -175,6 +185,82 @@
           <p class="notice" data-tone="error" data-qr-error hidden></p>
         </div>
 
+        <div class="panel span-7" aria-labelledby="style-title">
+          <div class="panel-head">
+            <h2 id="style-title">Fișa ta de stil</h2>
+            <p class="panel-sub">Ce ți-a făcut frizerul data trecută, ca să nu mai explici de fiecare dată.</p>
+          </div>
+          <div class="style-card" data-style-latest hidden>
+            <p class="eyebrow" data-style-meta></p>
+            <p class="style-note" data-style-note></p>
+            <div class="style-photos" data-style-photos></div>
+          </div>
+          <p class="empty" data-style-empty>După următoarea vizită, frizerul îți notează aici cum te-a tuns.</p>
+          <details class="fine" data-style-older hidden>
+            <summary>Vizitele dinainte</summary>
+            <ul class="style-older" role="list" data-style-older-list></ul>
+          </details>
+          <label class="check">
+            <input type="checkbox" data-style-photos-ok>
+            <span>Frizerul poate adăuga 1–2 poze cu tunsoarea. Le vezi doar tu și frizerii. Dacă debifezi, pozele se șterg.</span>
+          </label>
+          <p class="notice" data-style-msg hidden></p>
+        </div>
+
+        <div class="panel span-5" aria-labelledby="next-title">
+          <h2 id="next-title">Următorul tuns</h2>
+          <p class="next-when" data-next-when>În jur de 4 săptămâni după vizită</p>
+          <p class="panel-sub" data-next-why>De obicei clienții revin la 3–5 săptămâni. După două vizite calculăm ritmul tău.</p>
+          <p class="notice" data-rhythm hidden></p>
+          <div class="row-actions" data-next-actions hidden>
+            <button class="btn secondary" type="button" data-ics>Pune în calendar</button>
+            <a class="btn text" data-gcal href="#" target="_blank" rel="noopener">sau în Google Calendar</a>
+          </div>
+          <p class="meta-line" data-next-note hidden>În ziua aceea primești o alertă la 10:00, din calendarul telefonului. Nu îți trimitem SMS-uri sau notificări.</p>
+        </div>
+
+        <div class="panel span-7" aria-labelledby="club-title">
+          <div class="panel-head">
+            <h2 id="club-title">Clubul Aristocut</h2>
+            <p class="panel-sub" data-level-line></p>
+          </div>
+          <ol class="levels" role="list" data-levels></ol>
+          <ul class="perks" role="list" data-perks></ul>
+          <form class="stack" data-form="birthday" novalidate>
+            <fieldset class="field birthday">
+              <legend>Ziua ta de naștere <span class="hint">(fără an)</span></legend>
+              <div class="inline-field three">
+                <select class="input" name="day" aria-label="Ziua" data-bday-day></select>
+                <select class="input" name="month" aria-label="Luna" data-bday-month></select>
+                <button class="btn outline" type="submit">Salvează</button>
+              </div>
+              <p class="hint">Se salvează o singură dată. Bonusul de ziua ta merge de la 30 de zile după salvare.</p>
+            </fieldset>
+            <p class="notice" data-bday-msg hidden></p>
+          </form>
+          <p class="meta-line" data-bday-saved hidden></p>
+        </div>
+
+        <div class="panel span-5" aria-labelledby="invite-title">
+          <div class="panel-head">
+            <h2 id="invite-title">Adu un prieten</h2>
+            <p class="panel-sub" data-invite-sub>Când prietenul tău vine prima dată și își arată codul la plată, primiți amândoi +50 puncte.</p>
+          </div>
+          <p class="qr-code invite-code" data-invite-code aria-label="Codul tău de invitație">······</p>
+          <button class="btn secondary" type="button" data-invite-share>Trimite invitația</button>
+          <p class="meta-line" data-invite-count></p>
+          <form class="stack" data-form="invite" hidden novalidate>
+            <div class="field">
+              <label for="invite-own">Ai primit un cod de la un prieten?</label>
+              <div class="inline-field">
+                <input class="input code-sm" id="invite-own" name="invite" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="7" placeholder="K7MP2Q">
+                <button class="btn outline" type="submit">Folosește</button>
+              </div>
+            </div>
+            <p class="notice" data-invite-msg hidden></p>
+          </form>
+        </div>
+
         <div class="panel span-7" aria-labelledby="history-title">
           <h2 id="history-title">Istoric</h2>
           <ul class="history" role="list" data-history></ul>
@@ -184,6 +270,7 @@
             <ul>
               <li>1 punct pentru fiecare leu plătit pentru Basic (50 lei), Premium (70 lei) sau Ultimate (100 lei).</li>
               <li>+50 puncte bun venit la prima vizită confirmată.</li>
+              <li>Bonusuri la vizitele plătite: +15 pentru ritm (revii în cel mult 35 de zile), +10 la nivelul Obișnuit, +20 la Membru al casei, +50 o dată pe an în luna zilei tale, +50 pentru tine și un prieten invitat.</li>
               <li>500 puncte: un Basic gratuit. 700 puncte: un Premium gratuit.</li>
               <li>Punctele le confirmă frizerul la salon, o singură dată pe zi.</li>
               <li>Punctele expiră la 12 luni după ultima vizită. Nu au valoare în bani și nu se transferă.</li>
