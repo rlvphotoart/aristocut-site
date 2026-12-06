@@ -262,7 +262,7 @@
       const out = await Supa.rpc('use_invite', { p_code: code });
       clearInvite();
       await refreshSummary();
-      notice($('[data-invite-count]'), `Gata. La prima ta vizită confirmată, tu și ${out.from} primiți câte +${summary?.settings?.invite_bonus ?? 50} puncte.`, 'ok');
+      notice($('[data-invite-count]'), `Gata. La prima ta vizită confirmată, tu și ${out.from || 'prietenul care te-a invitat'} primiți câte +${summary?.settings?.invite_bonus ?? 50} puncte.`, 'ok');
     } catch (err) {
       notice(msg, message(err), 'error');
     } finally {
