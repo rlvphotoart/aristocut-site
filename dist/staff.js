@@ -346,6 +346,27 @@
     }
   });
 
+  // ---------- My @aristocut.ro address ----------
+
+  const loadMailbox = async () => {
+    const el = $('[data-mailbox]');
+    let m = null;
+    try { m = await Supa.rpc('my_mailbox'); } catch { m = null; }
+    if (!m?.address) { el.hidden = true; return; }
+    const text = !m.enabled
+      ? [`Adresa ta va fi ${m.address}. Pornește când e gata domeniul salonului.`, null]
+      : m.status === 'active'
+        ? [`Adresa ta: ${m.address}. Emailurile ajung în ${m.destination}.`, 'ok']
+        : m.status === 'verify'
+          ? [`Adresa ta ${m.address} e aproape gata: în ${m.destination} ai un email de la Cloudflare. Apasă „Verify email address” și în cel mult 10 minute începe să meargă.`, null]
+          : m.status === 'error'
+            ? [`Adresa ta ${m.address} nu merge încă. Spune-i lui Victor.`, 'error']
+            : [`Adresa ta ${m.address} se pregătește.`, null];
+    el.textContent = text[0];
+    if (text[1]) el.dataset.tone = text[1]; else delete el.dataset.tone;
+    el.hidden = false;
+  };
+
   // ---------- Router ----------
 
   $('[data-signout]').addEventListener('click', async () => { stopCamera(); await Supa.signOut(); route(); });
@@ -362,7 +383,7 @@
     out.hidden = false;
     try {
       const isStaff = await Supa.rpc('is_staff');
-      if (isStaff === true) { show('desk'); loadStaff(); return; }
+      if (isStaff === true) { show('desk'); loadStaff(); loadMailbox(); return; }
       $('[data-denied-email]').textContent = s.user?.email || '';
       show('denied');
     } catch (e) {

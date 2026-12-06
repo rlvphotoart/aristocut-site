@@ -179,3 +179,52 @@ Style photos are stored in the database (compressed to ~30–60 KB each), not in
 account deletion and the 12-month clean-up run in SQL and Storage files can't be deleted from SQL. Only the
 latest visit's photos are kept per client (plus any the client made public), so 2,000 clients with photos use
 roughly 100–200 MB of the 500 MB free database.
+
+---
+
+## 9. Adresele @aristocut.ro (gratuit, Cloudflare Email Routing)
+
+**Structura:** fiecare frizer primește `prenume@aristocut.ro` automat când i se dă rolul `staff` (al doilea Daniel
+devine `daniel.i@`, diacriticele dispar: Ștefan → `stefan@`). Adresa redirecționează spre emailul cu care frizerul
+intră în cont și se șterge singură când nu mai e `staff`. `contact@` și `receptie@` merg în căsuța comună a salonului.
+Fiecare frizer își vede adresa și starea ei sus, în Recepție.
+
+**Cum merge:** tabelul `public.mail_routes` spune ce adrese trebuie să existe. Funcția `mail-sync`
+(`supabase/functions/mail-sync`) le creează în Cloudflare: imediat după o schimbare în personal și din 10 în 10 minute.
+Cloudflare trimite fiecărei adrese noi un email „Verify email address”; redirecționarea pornește după ce e apăsat.
+Până atunci, totul e **oprit** (`mail_settings.enabled = false`) și nu se trimite nimic nicăieri.
+
+### Instalare (o singură dată, se poate face înainte de domeniu)
+1. SQL Editor → rulează `supabase/migrations/20261206000002_mail_routes.sql`.
+2. Publică funcția `mail-sync` (Edge Functions → Deploy, cu **Verify JWT dezactivat**: funcția nu primește și nu
+   întoarce date; doar aliniază Cloudflare cu baza de date).
+
+### În ziua în care domeniul e cumpărat (≈20 min)
+1. **Cloudflare** (cont gratuit) → **Add a domain** → `aristocut.ro` → plan **Free**. La registrar (ROTLD/partener),
+   schimbă nameserverele cu cele două date de Cloudflare.
+2. Cloudflare → aristocut.ro → **Email** → **Email Routing** → **Enable**. Acceptă înregistrările DNS (MX, SPF) propuse.
+3. Cloudflare → **My Profile → API Tokens → Create Token → Custom token**, cu permisiunile:
+   - Account · **Email Routing Addresses** · Edit
+   - Zone · **Email Routing Rules** · Edit (Zone Resources: aristocut.ro)
+4. Supabase → **Edge Functions → Secrets**: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (în Cloudflare, pe
+   pagina domeniului, dreapta jos „Account ID”), `CLOUDFLARE_ZONE_ID` („Zone ID”, același loc).
+5. SQL Editor:
+   ```sql
+   update public.mail_settings set salon_inbox = 'emailul-salonului@gmail.com', enabled = true;
+   select public.mail_kick();
+   ```
+6. Fiecare frizer și căsuța salonului primesc emailul de la Cloudflare → **Verify email address**. În cel mult
+   10 minute adresa apare „activă” în Recepție.
+
+### Răspunsul de pe @aristocut.ro (opțional, gratuit)
+Cloudflare doar primește. Ca să răspunzi *de pe* `daniel@aristocut.ro` din Gmail: Brevo → **Domains → Authenticate**
+`aristocut.ro` (adaugă DKIM/DMARC în Cloudflare DNS), apoi în Gmail → Setări → **Conturi → Trimite e-mail ca** →
+`daniel@aristocut.ro`, server `smtp-relay.brevo.com`, port 587, cu login-ul și cheia SMTP din Brevo. Contul gratuit
+Brevo are 300 de emailuri pe zi, în total, inclusiv codurile de conectare.
+
+### Verificare
+```sql
+select local_part || '@aristocut.ro' as adresa, status, destination, last_error from public.mail_routes order by kind, local_part;
+```
+`verify` = așteaptă click pe emailul de la Cloudflare · `active` = merge · `error` = vezi `last_error`
+(`no_destination`: lipsește `salon_inbox`; `forwarding_loop`: frizerul intră în cont cu o adresă @aristocut.ro).
