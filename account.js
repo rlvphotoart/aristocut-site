@@ -505,6 +505,19 @@
     route();
   });
 
+  // ---------- Client or staff (staff accounts only) ----------
+
+  document.querySelectorAll('[data-mode]').forEach((btn) => btn.addEventListener('click', () => {
+    Supa.mode.set(btn.dataset.mode);
+    if (btn.dataset.mode === 'staff') location.href = 'staff.html';
+    else route();
+  }));
+  $('[data-to-staff]').addEventListener('click', () => Supa.mode.set('staff'));
+  $('[data-signout-mode]').addEventListener('click', async () => {
+    await Supa.signOut();
+    route();
+  });
+
   // ---------- Router ----------
 
   async function route() {
@@ -521,6 +534,14 @@
     try { s = await Supa.session(); } catch { s = null; }
     if (!s) { show('signin'); step('email', false); return; }
     try {
+      // Staff accounts choose once per sign-in: their own client account, or the salon's Recepție.
+      const staff = (await Supa.rpc('is_staff').catch((err) => { if (err.status === 401) throw err; return false; })) === true;
+      $('[data-to-staff]').hidden = !staff;
+      if (staff) {
+        const mode = Supa.mode.get();
+        if (mode === 'staff') { location.replace('staff.html'); return; }
+        if (mode !== 'client') { show('mode'); return; }
+      }
       const uid = s.user?.id;
       const rows = await Supa.select('profiles', `select=id,email,full_name,phone,consent_at&id=eq.${uid}`);
       profile = rows[0];

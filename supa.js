@@ -9,6 +9,7 @@ window.Supa = (() => {
   const base = cfg.supabaseUrl;
   const STORE = 'aristocut.session';
   const SUMMARY = 'aristocut.summary';   // last Contul meu summary, cached for the home page
+  const MODE = 'aristocut.mode';         // staff accounts: 'client' or 'staff', chosen once per sign-in
 
   class SupaError extends Error {
     constructor(message, status) { super(message); this.status = status; }
@@ -18,7 +19,7 @@ window.Supa = (() => {
   const write = (s) => {
     try {
       if (s) localStorage.setItem(STORE, JSON.stringify(s));
-      else { localStorage.removeItem(STORE); localStorage.removeItem(SUMMARY); }
+      else { localStorage.removeItem(STORE); localStorage.removeItem(SUMMARY); localStorage.removeItem(MODE); }
     } catch { /* private mode */ }
   };
 
@@ -101,6 +102,19 @@ window.Supa = (() => {
     },
     forget: () => write(null),
     hasSession: () => !!read(),
+    // How a staff account chose to use the app after this sign-in. Tied to the user id, so a different
+    // account on the same phone is asked again; cleared on sign-out, so every new sign-in asks again.
+    mode: {
+      get: () => {
+        try {
+          const m = JSON.parse(localStorage.getItem(MODE));
+          return m && m.uid === read()?.user?.id ? m.mode : null;
+        } catch { return null; }
+      },
+      set: (mode) => {
+        try { localStorage.setItem(MODE, JSON.stringify({ uid: read()?.user?.id, mode })); } catch { /* private mode */ }
+      }
+    },
     rpc: (name, args = {}) => authed((t) => request(`/rest/v1/rpc/${name}`, { method: 'POST', body: args, token: t })),
     rpcPublic: (name, args = {}) => request(`/rest/v1/rpc/${name}`, { method: 'POST', body: args }),
     select: (table, query) => authed((t) => request(`/rest/v1/${table}?${query}`, { token: t })),

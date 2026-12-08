@@ -370,10 +370,13 @@
   // ---------- Router ----------
 
   $('[data-signout]').addEventListener('click', async () => { stopCamera(); await Supa.signOut(); route(); });
+  // Staff accounts can switch to their own client account; Contul meu remembers the choice until sign-out.
+  $('[data-to-client]').addEventListener('click', () => { stopCamera(); Supa.mode.set('client'); });
 
   async function route() {
     const out = $('[data-signout]');
     out.hidden = true;
+    $('[data-to-client]').hidden = true;
     if (!Supa.configured) { show('setup'); return; }
     show('loading');
     try { await Supa.consumeRedirect(); } catch (e) { show('signin'); showError($('#email-error'), e); return; }
@@ -383,7 +386,11 @@
     out.hidden = false;
     try {
       const isStaff = await Supa.rpc('is_staff');
-      if (isStaff === true) { show('desk'); loadStaff(); loadMailbox(); return; }
+      if (isStaff === true) {
+        Supa.mode.set('staff');
+        $('[data-to-client]').hidden = false;
+        show('desk'); loadStaff(); loadMailbox(); return;
+      }
       $('[data-denied-email]').textContent = s.user?.email || '';
       show('denied');
     } catch (e) {
