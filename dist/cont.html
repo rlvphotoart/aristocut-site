@@ -56,6 +56,26 @@
       <p class="visually-hidden">Se încarcă…</p>
     </div>
 
+    <!-- Staff accounts: choose how to use the app after signing in -->
+    <section data-view="mode" hidden aria-labelledby="mode-title">
+      <div class="signin-grid">
+        <div class="signin-intro">
+          <p class="eyebrow">Contul meu</p>
+          <h1 id="mode-title">Cum intri <em>azi?</em></h1>
+          <p class="lede">Contul tău are și acces de personal. Alege dacă folosești aplicația ca client sau deschizi recepția salonului.</p>
+        </div>
+        <div class="panel signin-panel mode-choice">
+          <button class="btn primary block" type="button" data-mode="staff">Intru ca personal · Recepție</button>
+          <p class="hint">Scanezi codurile clienților, confirmi vizitele și folosești recompensele.</p>
+          <button class="btn outline block" type="button" data-mode="client">Intru ca client</button>
+          <p class="hint">Vezi punctele tale, codul tău QR și istoricul tău.</p>
+          <div class="row-actions">
+            <button class="btn text" type="button" data-signout-mode>Ieși din cont</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Signed out: email code or Google -->
     <section data-view="signin" hidden aria-labelledby="signin-title" class="signin-grid">
       <div class="signin-intro">
@@ -301,6 +321,7 @@
               <button class="btn outline" type="button" data-export>Descarcă datele mele</button>
               <button class="btn outline" type="button" data-delete>Șterge contul</button>
             </div>
+            <a class="btn text" href="staff.html" data-to-staff hidden>Treci la Recepție</a>
             <button class="btn text" type="button" data-signout>Ieși din cont</button>
           </div>
         </div>

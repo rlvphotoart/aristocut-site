@@ -4,6 +4,17 @@
 (() => {
   if (!window.Supa?.configured) return;
 
+  // A staff account that chose Recepție after signing in: the top-right button opens Recepție.
+  if (Supa.hasSession() && Supa.mode.get() === 'staff') {
+    const link = document.querySelector('.acct-link');
+    if (link) {
+      link.href = 'staff.html';
+      link.setAttribute('aria-label', 'Recepție');
+      const label = link.querySelector('span');
+      if (label) label.textContent = 'Recepție';
+    }
+  }
+
   if (Supa.hasSession()) {
     Supa.rpc('my_summary')
       .then((s) => {

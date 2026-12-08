@@ -511,3 +511,8 @@ textarea.input { min-height: 104px; padding: 14px 16px; resize: vertical; line-h
 @media (min-width: 760px) {
   .style-photos { grid-template-columns: repeat(2, minmax(0, 220px)); }
 }
+
+/* Staff accounts: client-or-staff choice after sign-in */
+.mode-choice { display: grid; gap: 8px; }
+.mode-choice .hint { margin: 0 0 12px; }
+.mode-choice .row-actions { margin-top: 4px; }
