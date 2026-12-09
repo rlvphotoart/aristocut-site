@@ -190,6 +190,31 @@
           </div>
         </div>
       </div>
+
+      <section class="panel month mt-32" data-month aria-labelledby="month-title" aria-busy="true">
+        <div class="month-head">
+          <div>
+            <p class="eyebrow" data-month-eyebrow>Luna în cifre</p>
+            <h2 id="month-title" data-month-title aria-live="polite">Luna aceasta</h2>
+          </div>
+          <div class="month-nav">
+            <button class="btn outline icon" type="button" data-month-prev aria-label="Luna trecută">‹</button>
+            <button class="btn outline icon" type="button" data-month-next aria-label="Luna următoare" disabled>›</button>
+          </div>
+        </div>
+        <dl class="stats">
+          <div class="stat"><dt>Vizite</dt><dd data-stat="visits">–</dd><p data-stat-note="visits"></p></div>
+          <div class="stat"><dt>Membri noi</dt><dd data-stat="members">–</dd><p data-stat-note="members"></p></div>
+          <div class="stat"><dt>Puncte folosite</dt><dd data-stat="points">–</dd><p data-stat-note="points"></p></div>
+        </dl>
+        <div class="stack">
+          <h3 class="field-legend">Vizite pe frizer</h3>
+          <ol class="levels barbers-rank" data-month-barbers></ol>
+          <p class="panel-sub" data-month-empty hidden>Nicio vizită confirmată în luna aceasta.</p>
+        </div>
+        <p class="notice" data-tone="error" data-month-error hidden></p>
+        <p class="hint">Vizitele confirmate aici, la Recepție. Programările din Fresha fără scanare nu apar.</p>
+      </section>
     </section>
   </main>
 </body>

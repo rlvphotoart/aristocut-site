@@ -516,3 +516,25 @@ textarea.input { min-height: 104px; padding: 14px 16px; resize: vertical; line-h
 .mode-choice { display: grid; gap: 8px; }
 .mode-choice .hint { margin: 0 0 12px; }
 .mode-choice .row-actions { margin-top: 4px; }
+
+/* Recepție: "Luna în cifre", the monthly summary under the desk */
+.month-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.month-head .eyebrow + h2 { margin-top: 12px; }
+.month-head h2::first-letter { text-transform: uppercase; }
+.month-nav { display: flex; gap: 8px; }
+.btn.icon { width: 48px; padding: 0; font-size: 22px; font-weight: 400; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; }
+.stat { display: grid; gap: 6px; align-content: start; padding: 14px 12px; border-radius: var(--r-ctrl); background: var(--olive); }
+.stat dt { font-size: 13px; color: var(--muted); }
+.stat dd { margin: 0; font: 400 40px/1 var(--serif); letter-spacing: -.6px; color: var(--cream); font-variant-numeric: tabular-nums; }
+.stat p { font-size: 12.5px; line-height: 1.35; color: var(--muted); }
+.barbers-rank li { grid-template-columns: 1fr auto; }
+.barbers-rank li.is-current b::after { content: 'Cele mai multe vizite'; }
+.month > .hint { font-size: 13px; color: var(--muted); }
+.month[aria-busy="true"] .stats, .month[aria-busy="true"] .barbers-rank { opacity: .5; }
+@media (min-width: 760px) {
+  .stats { gap: 16px; }
+  .stat { padding: 20px; }
+  .stat dd { font-size: 56px; }
+  .stat p { font-size: 13px; }
+}
