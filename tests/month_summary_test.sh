@@ -93,7 +93,7 @@ check "new members (clients only)"       "2"       "$(q .new_members)"
 check "previous month new members"       "1"       "$(q .prev_new_members)"
 check "points redeemed"                  "500"     "$(q .redeemed.points)"
 check "rewards count"                    "1"       "$(q .redeemed.count)"
-check "barbers ranked by visits"         '[{"name":"Daniel","paid":1,"visits":2},{"name":"bogdan","paid":2,"visits":2}]' "$(q '.barbers | map(to_entries | sort_by(.key) | from_entries)')"
+check "barbers ranked by visits, ties A–Z"         '[{"name":"bogdan","paid":2,"visits":2},{"name":"Daniel","paid":1,"visits":2}]' "$(q '.barbers | map(to_entries | sort_by(.key) | from_entries)')"
 check "first month with data"            "2026-11" "$(q .first)"
 
 now=$(as authenticated $STAFF "select public.staff_month_summary()" | tail -1)
