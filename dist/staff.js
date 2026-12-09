@@ -335,6 +335,7 @@
       }
       $('[data-result-balance]').textContent = out.balance;
       openStyle(out);
+      if (!month || month === currentMonthKey) loadMonth(null);
       confirmForm.hidden = true;
       result.hidden = false;
       result.focus();
@@ -367,6 +368,82 @@
     el.hidden = false;
   };
 
+  // ---------- Luna în cifre: monthly summary (staff_month_summary) ----------
+
+  const monthBox = $('[data-month]');
+  const monthName = new Intl.DateTimeFormat('ro-RO', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const num = new Intl.NumberFormat('ro-RO');
+  let month = null;   // 'YYYY-MM' on screen
+  let currentMonthKey = null;
+  let monthReq = 0;
+
+  const shiftMonth = (key, by) => {
+    const [y, m] = key.split('-').map(Number);
+    const d = new Date(Date.UTC(y, m - 1 + by, 1));
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+  };
+  const monthOnly = new Intl.DateTimeFormat('ro-RO', { month: 'long', timeZone: 'UTC' });
+  const dateOf = (key) => { const [y, m] = key.split('-').map(Number); return new Date(Date.UTC(y, m - 1, 1)); };
+  // The month before, as context. While a month is still running, its total is compared with the whole
+  // previous month only as a plain number: a percentage would always look like a drop.
+  const compare = (now, before, key, isCurrent) => {
+    if (!before) return '';
+    const prev = monthOnly.format(dateOf(shiftMonth(key, -1)));
+    if (isCurrent) return `${prev}: ${num.format(before)}`;
+    const diff = Math.round(((now - before) / before) * 100);
+    return diff === 0 ? `la fel ca în ${prev}` : `${diff > 0 ? '+' : '−'}${Math.abs(diff)}% față de ${prev}`;
+  };
+
+  const loadMonth = async (key) => {
+    const req = ++monthReq;
+    monthBox.setAttribute('aria-busy', 'true');
+    const err = $('[data-month-error]');
+    err.hidden = true;
+    try {
+      const d = await Supa.rpc('staff_month_summary', key ? { p_month: `${key}-01` } : {});
+      if (req !== monthReq) return;
+      month = d.month;
+      if (d.current) currentMonthKey = d.month;
+      $('[data-month-title]').textContent = monthName.format(dateOf(d.month));
+      $('[data-month-eyebrow]').textContent = d.current ? 'Luna asta, până azi' : 'Luna în cifre';
+
+      const v = d.visits;
+      $('[data-stat="visits"]').textContent = num.format(v.total);
+      $('[data-stat-note="visits"]').textContent = compare(v.total, d.prev_visits, d.month, d.current);
+      $('[data-stat="members"]').textContent = num.format(d.new_members);
+      $('[data-stat-note="members"]').textContent = compare(d.new_members, d.prev_new_members, d.month, d.current);
+      $('[data-stat="points"]').textContent = num.format(d.redeemed.points);
+      $('[data-stat-note="points"]').textContent = d.redeemed.count
+        ? `${d.redeemed.count} ${d.redeemed.count === 1 ? 'recompensă' : 'recompense'}`
+        : 'nicio recompensă';
+
+      const top = d.barbers[0]?.visits;
+      $('[data-month-barbers]').replaceChildren(...d.barbers.map((b) => {
+        const li = document.createElement('li');
+        li.classList.toggle('is-current', b.visits === top);
+        const name = document.createElement('b');
+        name.textContent = b.name || 'Fost coleg';
+        const sub = document.createElement('span');
+        sub.textContent = b.visits === b.paid ? 'toate plătite' : `${b.paid} plătite, ${b.visits - b.paid} cu recompensă`;
+        const count = document.createElement('small');
+        count.textContent = `${b.visits} ${b.visits === 1 ? 'vizită' : 'vizite'}`;
+        li.append(name, sub, count);
+        return li;
+      }));
+      $('[data-month-empty]').hidden = d.barbers.length > 0;
+
+      $('[data-month-prev]').disabled = d.month <= d.first;
+      $('[data-month-next]').disabled = d.current;
+    } catch (e) {
+      if (req !== monthReq) return;
+      showError(err, e);
+    } finally {
+      if (req === monthReq) monthBox.setAttribute('aria-busy', 'false');
+    }
+  };
+  $('[data-month-prev]').addEventListener('click', () => month && loadMonth(shiftMonth(month, -1)));
+  $('[data-month-next]').addEventListener('click', () => month && loadMonth(shiftMonth(month, 1)));
+
   // ---------- Router ----------
 
   $('[data-signout]').addEventListener('click', async () => { stopCamera(); await Supa.signOut(); route(); });
@@ -389,7 +466,7 @@
       if (isStaff === true) {
         Supa.mode.set('staff');
         $('[data-to-client]').hidden = false;
-        show('desk'); loadStaff(); loadMailbox(); return;
+        show('desk'); loadStaff(); loadMailbox(); loadMonth(null); return;
       }
       $('[data-denied-email]').textContent = s.user?.email || '';
       show('denied');
