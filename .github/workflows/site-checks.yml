@@ -1,0 +1,45 @@
+# Fails when dist/sw.js was not regenerated after a change in dist/ (the offline cache would
+# then miss files or keep serving old ones), and runs the database tests for the monthly summary.
+name: Site checks
+
+on:
+  push:
+    paths: ['dist/**', 'scripts/**', 'supabase/migrations/**', 'tests/**', '.github/workflows/site-checks.yml']
+  pull_request:
+    paths: ['dist/**', 'scripts/**', 'supabase/migrations/**', 'tests/**', '.github/workflows/site-checks.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  service-worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: dist/sw.js matches the files in dist/
+        run: node scripts/build-sw.mjs --check
+
+  month-summary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: staff_month_summary() returns the right numbers and only to staff
+        run: bash tests/month_summary_test.sh
