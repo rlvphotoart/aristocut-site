@@ -3,6 +3,7 @@
 window.Club = (() => {
   const TZ = 'Europe/Bucharest';
   const FRESHA = 'https://l.fresha.com/3wyk6qhjb';
+  const BOOKING = 'https://rlvphotoart.github.io/aristocut-site/programare.html';
   const DAY = 86400000;
 
   const SERVICE = { basic: 'Basic', premium: 'Premium', ultimate: 'Ultimate' };
@@ -73,7 +74,7 @@ window.Club = (() => {
       service,
       barber: v.barber,
       title: v.barber ? `${service} cu ${v.barber}` : service,
-      steps: [`În Fresha, alege „${service}”.`, v.barber ? `La frizer, alege-l pe ${v.barber}, apoi ora și confirmă.` : 'Alege frizerul și ora, apoi confirmă.']
+      steps: [`La programare, alege „${service}”.`, v.barber ? `La frizer, alege-l pe ${v.barber}, apoi ora și confirmă.` : 'Alege frizerul și ora, apoi confirmă.']
     };
   };
 
@@ -89,7 +90,7 @@ window.Club = (() => {
     const r = rebook(summary);
     return {
       title: 'Tuns la Aristocut',
-      details: `E timpul pentru tuns.${r ? ` Ultima dată: ${r.title}.` : ''} Programează-te: ${FRESHA}`
+      details: `E timpul pentru tuns.${r ? ` Ultima dată: ${r.title}.` : ''} Programează-te: ${BOOKING}`
     };
   };
 
@@ -108,7 +109,7 @@ window.Club = (() => {
       `DTEND;VALUE=DATE:${compact(next)}`,
       `SUMMARY:${icsEscape(title)}`,
       `DESCRIPTION:${icsEscape(details)}`,
-      `URL:${FRESHA}`,
+      `URL:${BOOKING}`,
       'LOCATION:Aristocut Barbershop\\, Strada Nițu Vasile nr. 67\\, București',
       'TRANSP:TRANSPARENT',
       'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEscape(title)}`, 'TRIGGER:PT10H', 'END:VALARM',
