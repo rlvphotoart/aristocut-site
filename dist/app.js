@@ -49,7 +49,7 @@
 
   const computeStatus = () => {
     const now = nowParts();
-    if (isHoliday(now)) return { state: 'holiday', html: '<b>Sărbători</b> · verifică programul în Fresha' };
+    if (isHoliday(now)) return { state: 'holiday', html: '<b>Sărbători</b> · verifică orele libere la programare' };
     if (OPEN_DAYS.has(now.weekday) && now.minutes >= OPEN && now.minutes < CLOSE) {
       const left = CLOSE - now.minutes;
       return { state: 'open', html: left <= 60 ? `<b>Deschis</b> · încă ${left} min` : '<b>Deschis acum</b> · până la 20:00' };
@@ -265,7 +265,7 @@
     const io = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
-        const id = entry.target.id === 'idei' ? 'servicii' : entry.target.id === 'aplicatie' ? 'locatie' : entry.target.id;
+        const id = entry.target.id === 'aplicatie' ? 'locatie' : entry.target.id;
         tabs.forEach((a, key) => {
           const on = key === id;
           a.classList.toggle('is-active', on);
@@ -273,7 +273,7 @@
         });
       }
     }, { rootMargin: '-45% 0px -50% 0px' });
-    for (const id of ['acasa', 'servicii', 'idei', 'echipa', 'locatie', 'aplicatie']) {
+    for (const id of ['acasa', 'servicii', 'echipa', 'locatie', 'aplicatie']) {
       const section = document.getElementById(id);
       if (section) io.observe(section);
     }

@@ -8,5 +8,5 @@ window.ARISTOCUT_CONFIG = {
   privacyVersion: '2026-12',
   // true = booking buttons open programare.html (own bookings) instead of Fresha. Turn on only after the
   // bookings migration has run in Supabase and the barbers know the Agenda in Recepție.
-  ownBooking: false
+  ownBooking: true
 };
