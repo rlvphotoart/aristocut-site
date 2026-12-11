@@ -113,6 +113,15 @@ check "sent email is marked sent"                  "t" "$(run -At -c "select sen
 again=$(as service_role "" "select public.booking_mail_jobs()")
 check "a failed email is retried on the next run"  "$SECOND" "$(jq -r '.jobs[0].id' <<<"$again")"
 check "…and counts its attempts"                   "2" "$(run -At -c "select attempts from public.booking_mail where id = $SECOND")"
+# A client deletes the account with an upcoming booking: the barber is told, the client gets nothing.
+run -c "insert into auth.users (id, email, raw_user_meta_data) values ('00000000-0000-0000-0000-0000000000c9', 'ion@example.com', '{\"full_name\":\"Ion Pop\"}')"
+run -c "update public.profiles set consent_at = now() where id = '00000000-0000-0000-0000-0000000000c9'"
+as authenticated 00000000-0000-0000-0000-0000000000c9 "select public.book_appointment('basic', '$(at 17:00)', '$DANIEL')" >/dev/null
+m=$(last); as authenticated 00000000-0000-0000-0000-0000000000c9 "select public.delete_my_account()" >/dev/null
+check "account deleted: the booking is gone"       "0" "$(run -At -c "select count(*) from public.appointments where client_id = '00000000-0000-0000-0000-0000000000c9'")"
+check "account deleted: barber gets 'cancelled'"   "barber:cancelled:daniel" "$(queued $m)"
+check "…with the client's name kept for the email" "Ion" "$(run -At -c "select payload->>'client' from public.booking_mail where id > $m and role = 'barber'")"
+
 run -c "update public.booking_mail_settings set enabled = false"
 check "disabled: the function gets no jobs"        "0" "$(as service_role "" "select public.booking_mail_jobs()" | jq '.jobs | length')"
 run -c "delete from auth.users where id = '$ANA'"
