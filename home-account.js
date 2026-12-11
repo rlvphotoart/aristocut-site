@@ -48,7 +48,7 @@
     } catch { /* offline or not migrated yet: keep the section hidden */ }
   };
 
-  const anchor = document.getElementById('idei') || section;
+  const anchor = document.getElementById('servicii') || section;
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
       if (entries.some((e) => e.isIntersecting)) { io.disconnect(); load(); }
