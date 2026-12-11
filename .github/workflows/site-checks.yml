@@ -43,3 +43,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: staff_month_summary() returns the right numbers and only to staff
         run: bash tests/month_summary_test.sh
+      - name: bookings (programări) follow the salon rules and only staff see the agenda
+        run: bash tests/bookings_test.sh

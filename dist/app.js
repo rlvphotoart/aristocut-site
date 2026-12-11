@@ -1,6 +1,10 @@
 // Aristocut web app — same behaviour as the iPhone app (Atelier).
 (() => {
   const FRESHA = 'https://l.fresha.com/3wyk6qhjb';
+  // config.js ownBooking: booking buttons open programare.html (own bookings) instead of Fresha.
+  const OWN = window.ARISTOCUT_CONFIG?.ownBooking === true;
+  const BOOK = OWN ? 'programare.html' : FRESHA;
+  if (OWN) for (const a of document.querySelectorAll(`a[href="${FRESHA}"]`)) a.href = BOOK;
   const TZ = 'Europe/Bucharest';
   const OPEN = 11 * 60;
   const CLOSE = 20 * 60;
@@ -82,7 +86,8 @@
   const el = (sel) => sheet.querySelector(sel);
   let opener = null;
 
-  const openSheet = ({ eyebrow, title, chips = [], details = '', step2, step3 }, from) => {
+  const openSheet = ({ eyebrow, title, chips = [], details = '', step2, step3, own }, from) => {
+    if (OWN) { window.location.href = own || BOOK; return; }
     el('[data-sheet-eyebrow]').textContent = eyebrow;
     el('#sheet-title').textContent = title;
     el('[data-sheet-chips]').replaceChildren(...chips.map((text) => Object.assign(document.createElement('span'), { textContent: text })));
@@ -108,7 +113,8 @@
         chips: [`${minutes} min`, `${price} lei`],
         details,
         step2: `În Fresha, alege „${service}”.`,
-        step3: 'Alege frizerul și ora, apoi confirmă acolo.'
+        step3: 'Alege frizerul și ora, apoi confirmă acolo.',
+        own: `programare.html?serviciu=${encodeURIComponent(service.toLowerCase())}`
       }, row);
     });
   }
@@ -154,7 +160,7 @@
     const initial = favAction.querySelector('[data-favourite-initial]');
     const again = rebook();
     if (again) {
-      favAction.href = FRESHA;
+      favAction.href = BOOK;
       favAction.querySelector('[data-favourite-title]').textContent = `Din nou: ${again.title}`;
       const last = summary.last_visit.at;
       favAction.querySelector('[data-favourite-sub]').textContent = Club.isDue(summary)
@@ -165,9 +171,9 @@
       favAction.dataset.rebook = 'true';
     } else if (first) {
       delete favAction.dataset.rebook;
-      favAction.href = FRESHA;
+      favAction.href = BOOK;
       favAction.querySelector('[data-favourite-title]').textContent = `Cu frizerul meu · ${first}`;
-      favAction.querySelector('[data-favourite-sub]').textContent = `În Fresha, alege-l pe ${first}.`;
+      favAction.querySelector('[data-favourite-sub]').textContent = OWN ? `Alege-l pe ${first} la programare.` : `În Fresha, alege-l pe ${first}.`;
       initial.textContent = first[0];
       favAction.dataset.barber = first;
     } else {
@@ -190,7 +196,8 @@
         title: again.title,
         details: 'Linkul Fresha este comun pentru tot salonul. Iată ce alegi acolo:',
         step2: again.steps[0],
-        step3: again.steps[1]
+        step3: again.steps[1],
+        own: `programare.html?serviciu=${encodeURIComponent(summary?.last_visit?.service || '')}`
       }, favAction);
       return;
     }

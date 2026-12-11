@@ -16,6 +16,7 @@
   <script src="supa.js" defer></script>
   <script src="ui.js" defer></script>
   <script src="club.js" defer></script>
+  <script src="staff-agenda.js" defer></script>
   <script src="staff.js" defer></script>
 </head>
 <body class="subpage staff">
@@ -191,6 +192,55 @@
         </div>
       </div>
 
+      <section class="panel agenda mt-32" data-agenda aria-labelledby="agenda-title" aria-busy="true">
+        <div class="month-head">
+          <div>
+            <p class="eyebrow">Agenda</p>
+            <h2 id="agenda-title" data-agenda-title aria-live="polite">Azi</h2>
+          </div>
+          <div class="month-nav">
+            <button class="btn outline icon" type="button" data-agenda-prev aria-label="Ziua de dinainte">‹</button>
+            <button class="btn outline" type="button" data-agenda-today>Azi</button>
+            <button class="btn outline icon" type="button" data-agenda-next aria-label="Ziua următoare">›</button>
+            <button class="btn text" type="button" data-agenda-refresh>Reîncarcă</button>
+          </div>
+        </div>
+        <p class="notice" data-agenda-closed hidden>Salonul e închis în ziua aceasta. Programările de aici au fost adăugate manual.</p>
+        <p class="notice" data-tone="error" data-agenda-error hidden></p>
+        <div class="agenda-cols" data-agenda-cols></div>
+
+        <div class="acct-grid">
+          <form class="panel span-7 stack" data-form="agenda-book" aria-labelledby="agenda-book-title" novalidate>
+            <h3 id="agenda-book-title" class="field-legend">Programare la telefon sau la ușă</h3>
+            <div class="field-row">
+              <div class="field"><label for="ab-barber">Frizer</label><select class="input" id="ab-barber" name="barber" data-agenda-barber></select></div>
+              <div class="field"><label for="ab-service">Serviciu</label><select class="input" id="ab-service" name="service" data-agenda-service></select></div>
+              <div class="field"><label for="ab-time">Ora</label><input class="input" id="ab-time" name="time" type="time" step="900" value="11:00" required></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label for="ab-guest">Numele clientului</label><input class="input" id="ab-guest" name="guest" maxlength="60" autocomplete="off" required></div>
+              <div class="field"><label for="ab-note">Notă (opțional, doar pentru personal)</label><input class="input" id="ab-note" name="note" maxlength="200" autocomplete="off"></div>
+            </div>
+            <p class="notice" data-tone="error" data-agenda-book-error hidden></p>
+            <button class="btn secondary" type="submit">Adaugă în agendă</button>
+          </form>
+
+          <form class="panel span-5 stack" data-form="agenda-block" aria-labelledby="agenda-block-title" novalidate>
+            <h3 id="agenda-block-title" class="field-legend">Blochează timp</h3>
+            <div class="field"><label for="bl-barber">Frizer</label><select class="input" id="bl-barber" name="barber" data-agenda-barber></select></div>
+            <label class="check"><input type="checkbox" name="whole"> Toată ziua (zi liberă, concediu)</label>
+            <div class="field-row">
+              <div class="field"><label for="bl-from">De la</label><input class="input" id="bl-from" name="from" type="time" step="900" value="14:00"></div>
+              <div class="field"><label for="bl-to">Până la</label><input class="input" id="bl-to" name="to" type="time" step="900" value="15:00"></div>
+            </div>
+            <div class="field"><label for="bl-note">Motiv (opțional)</label><input class="input" id="bl-note" name="note" maxlength="80" placeholder="pauză" autocomplete="off"></div>
+            <p class="notice" data-tone="error" data-agenda-block-error hidden></p>
+            <button class="btn outline" type="submit">Blochează</button>
+          </form>
+        </div>
+        <p class="hint">Clienții văd online doar orele libere. Programările făcute în Fresha nu apar aici: cât timp merg amândouă, blochează în agendă orele luate din Fresha.</p>
+      </section>
+
       <section class="panel month mt-32" data-month aria-labelledby="month-title" aria-busy="true">
         <div class="month-head">
           <div>
@@ -217,5 +267,24 @@
       </section>
     </section>
   </main>
+
+  <dialog class="sheet" data-move-sheet aria-labelledby="move-title">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <p class="eyebrow">Agenda</p>
+    <h2 id="move-title">Mută programarea</h2>
+    <p class="sheet-details" data-move-details></p>
+    <form class="stack" data-form="move" novalidate>
+      <div class="field-row">
+        <div class="field"><label for="mv-day">Ziua</label><input class="input" id="mv-day" type="date" data-move-day required></div>
+        <div class="field"><label for="mv-time">Ora</label><input class="input" id="mv-time" type="time" step="900" data-move-time required></div>
+      </div>
+      <div class="field"><label for="mv-barber">Frizer</label><select class="input" id="mv-barber" data-move-barber data-agenda-barber></select></div>
+      <p class="notice" data-tone="error" data-move-error hidden></p>
+      <div class="sheet-actions">
+        <button class="btn primary block" type="submit">Mută</button>
+        <button class="btn secondary block" type="button" onclick="this.closest('dialog').close()">Renunță</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>
