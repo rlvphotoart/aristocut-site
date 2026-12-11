@@ -260,3 +260,29 @@ Un cont de personal care nu tunde (de exemplu doar recepție) nu apare la progra
 ```sql
 update public.profiles set takes_bookings = false where email = '…';
 ```
+
+---
+
+## 11. Emailuri pentru programări (confirmare client, anunț frizer)
+
+Clientul primește un email cu fișier de calendar când se programează, când mută sau când anulează (inclusiv când
+o face salonul). Frizerul primește un email la programare nouă, mutată sau anulată, dacă nu a făcut-o chiar el.
+Trimite Brevo (planul gratuit: 300 de emailuri pe zi, împărțite cu codurile de conectare).
+
+Cum merge: un trigger pe `public.appointments` pune emailurile în `public.booking_mail` și cheamă funcția
+`booking-mail`, care le trimite prin API-ul Brevo; pg_cron reîncearcă la 5 minute (de cel mult 5 ori, timp de 2 zile).
+Cât timp `booking_mail_settings.enabled` e `false` nu se pune nimic în coadă.
+
+1. SQL Editor → `supabase/migrations/20261212000001_booking_mail.sql`.
+2. Edge Functions → publică `booking-mail` cu **Verify JWT dezactivat** (nu primește și nu întoarce date).
+3. Brevo → **SMTP & API → API Keys → Generate a new API key** (cheia API, nu cheia SMTP). Supabase → **Edge Functions →
+   Secrets** → `BREVO_API_KEY` = cheia. Nu o pune în repo și nu o trimite pe chat.
+4. SQL Editor, cu un expeditor verificat în Brevo (Senders):
+   ```sql
+   update public.booking_mail_settings set from_email = 'adresa-verificata@…', enabled = true;
+   ```
+5. Verificare: o programare de test, apoi
+   ```sql
+   select id, role, kind, attempts, sent_at, last_error from public.booking_mail order by id desc limit 10;
+   ```
+   `sent_at` completat = trimis. `last_error` cu `401` = cheia Brevo greșită; `400 sender` = expeditorul nu e verificat.

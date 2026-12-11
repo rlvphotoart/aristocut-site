@@ -4,9 +4,9 @@ name: Site checks
 
 on:
   push:
-    paths: ['dist/**', 'scripts/**', 'supabase/migrations/**', 'tests/**', '.github/workflows/site-checks.yml']
+    paths: ['dist/**', 'scripts/**', 'supabase/migrations/**', 'supabase/functions/**', 'tests/**', '.github/workflows/site-checks.yml']
   pull_request:
-    paths: ['dist/**', 'scripts/**', 'supabase/migrations/**', 'tests/**', '.github/workflows/site-checks.yml']
+    paths: ['dist/**', 'scripts/**', 'supabase/migrations/**', 'supabase/functions/**', 'tests/**', '.github/workflows/site-checks.yml']
   workflow_dispatch:
 
 permissions:
@@ -23,6 +23,8 @@ jobs:
           node-version: 22
       - name: dist/sw.js matches the files in dist/
         run: node scripts/build-sw.mjs --check
+      - name: booking-mail Edge Function sends and reports correctly (fake Supabase and Brevo)
+        run: node tests/booking_mail_fn_test.mjs
 
   month-summary:
     runs-on: ubuntu-latest
@@ -45,3 +47,5 @@ jobs:
         run: bash tests/month_summary_test.sh
       - name: bookings (programări) follow the salon rules and only staff see the agenda
         run: bash tests/bookings_test.sh
+      - name: booking emails are queued for the right people and claimed once
+        run: bash tests/booking_mail_test.sh
