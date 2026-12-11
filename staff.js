@@ -466,7 +466,7 @@
       if (isStaff === true) {
         Supa.mode.set('staff');
         $('[data-to-client]').hidden = false;
-        show('desk'); loadStaff(); loadMailbox(); loadMonth(null); return;
+        show('desk'); loadStaff(); loadMailbox(); loadMonth(null); window.AristoAgenda?.start(); return;
       }
       $('[data-denied-email]').textContent = s.user?.email || '';
       show('denied');

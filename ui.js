@@ -1,5 +1,8 @@
 // Shared helpers for Contul meu and /staff: Romanian error messages and the email-code / Google sign-in.
 window.AristoUI = (() => {
+  if (window.ARISTOCUT_CONFIG?.ownBooking === true) {
+    for (const a of document.querySelectorAll('a[href^="https://l.fresha.com/"]:not([data-keep-fresha])')) a.href = 'programare.html';
+  }
   const $ = (sel, root = document) => root.querySelector(sel);
   const ERRORS = {
     offline: 'Nu avem conexiune. Verifică internetul și încearcă din nou.',
@@ -31,7 +34,21 @@ window.AristoUI = (() => {
     invite_unknown: 'Codul de invitație nu există. Verifică literele și cifrele.',
     invite_self: 'Nu poți folosi propriul cod de invitație.',
     invite_too_late: 'Codul de invitație se poate folosi doar înainte de prima vizită.',
-    invite_already: 'Ai folosit deja un cod de invitație.'
+    invite_already: 'Ai folosit deja un cod de invitație.',
+    // Programări (supabase/migrations/20261211000001_bookings.sql)
+    slot_taken: 'Ora tocmai s-a ocupat. Alege alta.',
+    slot_invalid: 'Ora aleasă nu e în programul salonului.',
+    too_soon: 'Ora e prea aproape pentru o programare online. Alege alta sau sună la salon.',
+    too_far: 'Ziua e prea departe. Alege o zi din listă.',
+    too_many: 'Ai atins numărul maxim de programări viitoare. Anulează sau mută una ca să faci alta.',
+    too_many_recent: 'Ai făcut multe programări azi. Încearcă din nou mâine sau sună la salon.',
+    self_barber: 'Nu te poți programa la tine.',
+    not_found: 'Programarea nu mai există.',
+    not_active: 'Programarea a fost deja anulată sau încheiată.',
+    too_late: 'E prea aproape de programare ca s-o schimbi online. Sună la salon.',
+    guest_name_required: 'Scrie numele clientului.',
+    status_invalid: 'Alege o stare din listă.',
+    range_invalid: 'Verifică intervalul: sfârșitul trebuie să fie după început.'
   };
   const message = (err) => {
     const key = String(err?.message || '');

@@ -538,3 +538,52 @@ textarea.input { min-height: 104px; padding: 14px 16px; resize: vertical; line-h
   .stat dd { font-size: 56px; }
   .stat p { font-size: 13px; }
 }
+
+/* ───────── Programare (programare.html) and Recepție → Agenda ───────── */
+.book-grid { display: grid; gap: 24px; align-items: start; }
+.day-strip { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 12px; scroll-snap-type: x proximity; }
+.day { flex: none; display: grid; justify-items: center; gap: 2px; width: 64px; padding: 10px 0; border-radius: var(--r-ctrl); border: 1px solid var(--quiet); color: var(--cream); scroll-snap-align: start; }
+.day b { font: 400 26px/1 var(--serif); }
+.day small { font-size: 12px; color: var(--muted); text-transform: capitalize; }
+.day:hover:not(:disabled) { background: var(--olive); }
+.day:disabled { opacity: .4; cursor: not-allowed; }
+.day[aria-pressed="true"] { background: var(--brass); border-color: var(--brass); color: var(--ink); }
+.day[aria-pressed="true"] small { color: var(--ink); }
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--quiet); color: var(--cream); font-weight: 600; font-size: 15px; }
+.chip:hover { background: var(--olive); }
+.chip[aria-pressed="true"] { background: var(--cream); border-color: var(--cream); color: var(--ink); }
+.slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.slot-grid[aria-busy="true"] { opacity: .5; }
+.slot { min-height: 48px; border-radius: var(--r-ctrl); border: 1px solid var(--quiet); color: var(--cream); font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.slot:hover { background: var(--olive); }
+.slot[aria-pressed="true"] { background: var(--brass); border-color: var(--brass); color: var(--ink); }
+.day:focus-visible, .chip:focus-visible, .slot:focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
+.confirm-bar { border-color: var(--brass); }
+.appt-list { display: grid; gap: 12px; list-style: none; padding: 0; margin: 0; }
+.appt { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid var(--hairline); }
+.appt:first-child { border-top: 0; padding-top: 0; }
+.appt div:first-child { display: grid; gap: 2px; }
+.appt b { font: 400 24px/1.15 var(--serif); }
+.appt span, .appt small { color: var(--muted); font-size: 14px; }
+.field-row { display: grid; gap: 12px; }
+.agenda-cols { display: grid; gap: 16px; }
+.agenda-col { display: grid; gap: 8px; align-content: start; padding: 16px; border-radius: var(--r-ctrl); background: var(--deep); border: 1px solid var(--hairline); }
+.agenda-name { font: 400 28px/1.1 var(--serif); }
+.agenda-list { display: grid; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.agenda-item { display: grid; gap: 6px; padding: 12px; border-radius: var(--r-ctrl); background: var(--surface); border: 1px solid var(--hairline); }
+.agenda-time { font-weight: 600; font-variant-numeric: tabular-nums; }
+.agenda-body { display: grid; gap: 2px; }
+.agenda-body span, .agenda-body small { color: var(--muted); font-size: 14px; }
+.agenda-item.is-done { border-color: var(--sage); }
+.agenda-item.is-no_show { border-color: var(--clay); }
+.agenda-item.is-cancelled { opacity: .55; }
+.agenda-item.is-cancelled .agenda-time { text-decoration: line-through; }
+.agenda-item.is-block { background: transparent; border-style: dashed; }
+.badge-warn { color: var(--clay) !important; font-weight: 600; }
+@media (min-width: 760px) {
+  .book-grid { grid-template-columns: 5fr 7fr; }
+  .field-row { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+  .agenda-cols { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .appt { grid-template-columns: 1fr auto; align-items: center; }
+}
