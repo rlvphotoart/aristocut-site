@@ -117,6 +117,7 @@ window.Supa = (() => {
     },
     rpc: (name, args = {}) => authed((t) => request(`/rest/v1/rpc/${name}`, { method: 'POST', body: args, token: t })),
     rpcPublic: (name, args = {}) => request(`/rest/v1/rpc/${name}`, { method: 'POST', body: args }),
+    selectPublic: (table, query) => request(`/rest/v1/${table}?${query}`),
     select: (table, query) => authed((t) => request(`/rest/v1/${table}?${query}`, { token: t })),
     update: (table, query, patch) => authed((t) => request(`/rest/v1/${table}?${query}`, { method: 'PATCH', body: patch, token: t, headers: { Prefer: 'return=minimal' } }))
   };

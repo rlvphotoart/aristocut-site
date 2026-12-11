@@ -228,3 +228,35 @@ select local_part || '@aristocut.ro' as adresa, status, destination, last_error 
 ```
 `verify` = așteaptă click pe emailul de la Cloudflare · `active` = merge · `error` = vezi `last_error`
 (`no_destination`: lipsește `salon_inbox`; `forwarding_loop`: frizerul intră în cont cu o adresă @aristocut.ro).
+
+---
+
+## 10. Programări proprii (în paralel cu Fresha, gratuit)
+
+Clienții se programează pe `programare.html` (cu contul lor), iar frizerii văd și gestionează agenda în **Recepție → Agenda**:
+„A venit”, „Nu a venit”, „Mută”, „Anulează”, programări la telefon după nume și timp blocat (pauze, zile libere).
+Regulile sunt în baza de date: programul salonului (marți–sâmbătă, 11:00–20:00), sloturi la 15 minute, online cu
+1 oră până la 30 de zile înainte, anulare sau mutare de către client până cu 2 ore înainte, cel mult 2 programări
+viitoare și 6 programări noi pe zi pe client (anulările se numără, ca nimeni să nu ocupe orele cu conturi false) și niciodată două programări suprapuse la același frizer. Toate cifrele sunt în
+`public.booking_settings` (un singur rând, Table Editor).
+
+**Ordinea contează: întâi SQL, apoi site-ul, apoi comutatorul.**
+
+1. Supabase → **Database → Extensions** → activează **btree_gist** (dacă nu e deja; migrația încearcă și singură).
+2. SQL Editor → rulează `supabase/migrations/20261211000001_bookings.sql`. Nu atinge conturile, vizitele sau punctele.
+3. **Authentication → URL Configuration → Redirect URLs**: adaugă
+   `https://rlvphotoart.github.io/aristocut-site/programare.html` (pentru „Continuă cu Google” din pagina de programare).
+4. Fă merge la pull request. Site-ul public trimite în continuare la Fresha: `ownBooking` din `dist/config.js` e `false`.
+5. Testează pe `…/programare.html` (pagina merge și cu comutatorul oprit): un cont de test face o programare, frizerul
+   o vede în Recepție → Agenda, o marchează „A venit”; clientul mută și anulează o altă programare.
+6. Pornirea pentru clienți: în `dist/config.js` pune `ownBooking: true`, apoi `node scripts/build-sw.mjs` și publică.
+   Butoanele „Programează-te” de pe site duc atunci la `programare.html`.
+
+**Perioada în paralel (2–4 săptămâni):** programările din Fresha nu apar în agendă. Ca să nu se suprapună, frizerii
+blochează în agendă orele luate din Fresha (sau invers: țin Fresha sincronizat cu agenda). După ce clienții s-au mutat,
+se oprește programarea online din Fresha.
+
+Un cont de personal care nu tunde (de exemplu doar recepție) nu apare la programare:
+```sql
+update public.profiles set takes_bookings = false where email = '…';
+```
