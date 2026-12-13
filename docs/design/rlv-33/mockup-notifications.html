@@ -1,0 +1,195 @@
+<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>RLV-33 · Notificări push (mockup, date sintetice)</title>
+<link rel="stylesheet" href="../../../dist/styles.css">
+<style>
+html,body{margin:0}
+body.board{background:#0b0f0c;padding:32px;font-family:var(--sans);color:var(--cream)}
+.row{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start;margin-bottom:56px}
+.row h2.sec{width:100%;font:650 12px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:#dfbd80;margin:0 0 -16px}
+.fig{margin:0}.fig figcaption{margin-top:12px;font:14px/1.4 var(--sans);color:#d2c6b1;max-width:390px}
+.phone{position:relative;overflow:hidden;background:var(--canvas);border-radius:44px;border:1px solid rgb(210 198 177/.28);height:780px}
+.phone.w390{width:390px}.phone.w320{width:320px}
+.sb{height:47px;display:flex;justify-content:center;align-items:center;font:600 15px var(--sans)}
+.hi{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:#f7efdf;opacity:.9}
+.urlbar{height:44px;margin:0 12px;border-radius:12px;background:var(--surface);border:1px solid var(--hairline);display:flex;align-items:center;justify-content:center;font:13px var(--sans);color:var(--muted)}
+.scr{position:absolute;left:0;right:0;top:47px;bottom:0;overflow:hidden;padding:0 16px}
+.scr.br{top:99px}
+.scr h1{font-size:44px;margin:14px 0 12px}
+.stack2{display:grid;gap:14px}
+.panel{padding:20px 16px}
+/* ---- proposal CSS (what engineering adds) ---- */
+.push-row{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 0;border-top:1px solid var(--hairline)}
+.push-row:first-of-type{border-top:0}
+.push-row .tx{flex:1;min-width:0}
+.push-row label{display:block;font:600 16px/1.3 var(--sans);color:var(--cream)}
+.push-row small{display:block;font:13px/1.4 var(--sans);color:var(--muted)}
+/* switch: 52x32 visual, 44px+ hit area through the row (whole row is the label) */
+.sw{position:relative;flex:none;width:52px;height:32px;border-radius:999px;background:var(--deep);border:1.5px solid var(--quiet)}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:var(--quiet)}
+.sw[aria-checked=true]{background:var(--olive);border-color:var(--cream)}
+.sw[aria-checked=true]::after{left:23px;background:var(--cream)}
+.sw[aria-disabled=true]{opacity:.45}
+.sw-hit{flex:none;min-width:56px;min-height:56px;display:grid;place-items:center}
+.state{display:inline-flex;align-items:center;gap:8px;font:600 13px var(--sans);color:var(--muted)}
+.state i{width:8px;height:8px;border-radius:50%;background:var(--quiet)}.state.on i{background:var(--sage)}.state.off i{background:var(--clay)}
+.bell{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--hairline-strong,rgb(210 198 177/.28))}
+.lock{background:linear-gradient(180deg,#26332a,#101610);border-radius:44px;border:1px solid rgb(210 198 177/.28);width:390px;height:780px;position:relative;overflow:hidden}
+.lock .clock{text-align:center;margin-top:90px;font:300 84px/1 var(--sans)}.lock .date{text-align:center;font:500 18px var(--sans);color:#d2c6b1;margin-top:6px}
+.nt{margin:16px 14px 0;border-radius:20px;background:rgb(60 70 62/.78);padding:12px 14px;display:grid;grid-template-columns:38px 1fr auto;gap:2px 12px;align-items:start}
+.nt img{grid-row:1/3;width:38px;height:38px;border-radius:9px}
+.nt b{font:600 15px/1.25 var(--sans)}.nt span{font:15px/1.3 var(--sans);color:#e8e2d3}.nt em{font:13px var(--sans);color:#a9a597;font-style:normal}
+.ntlist{position:absolute;top:340px;left:0;right:0}
+.ntlist .tap{margin:4px 22px 0;font:12px var(--sans);color:#8e9585}
+.table{border-collapse:collapse;font:14px/1.4 var(--sans);color:var(--cream);width:100%;max-width:940px}
+.table th,.table td{border:1px solid rgb(210 198 177/.18);padding:8px 10px;text-align:left;vertical-align:top}.table th{color:#dfbd80;font:650 11px var(--sans);letter-spacing:.14em;text-transform:uppercase}
+.steps{display:grid;grid-template-columns:1fr!important;gap:10px;margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:center;min-height:48px;font-size:15px}
+.steps li>span{display:block!important;min-width:0}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--olive);font-weight:650}
+.sheetm{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:22px 22px 0 0;border-top:1px solid var(--hairline);padding:12px 20px 34px;display:grid;gap:12px}
+.sheetm::before{content:"";width:40px;height:4px;border-radius:2px;background:var(--quiet);justify-self:center}
+.dim{position:absolute;inset:0;background:rgb(8 11 8/.62)}
+.tb{position:absolute;left:10px;right:10px;bottom:calc(8px + 34px);height:64px;border-radius:999px;background:var(--surface);border:1px solid var(--hairline);display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:6px;font:600 10.5px var(--sans);color:var(--quiet);text-align:center}
+.tb .a{background:var(--olive);color:var(--brass);border-radius:20px;padding:10px 0}
+</style></head><body class="board">
+<h1 style="font-size:40px;margin:0 0 6px">RLV-33 · Notificări push</h1>
+<p style="color:#d2c6b1;max-width:760px;margin:0 0 36px;font:15px/1.5 var(--sans)">Mockup-uri cu date sintetice. Sursa de adevăr pentru text și reguli: <code>README.md</code>. Cadre: 390 px (browser), 320 px, aplicație instalată (standalone: fără bară de adresă, safe area sus/jos).</p>
+
+<!-- 1 CLIENT PROMPT + SETTINGS -->
+<div class="row"><h2 class="sec">1–2 · Client: Contul meu → panou „Notificări” (după „Următorul tuns”)</h2>
+
+<figure class="fig"><div class="phone w390"><div class="sb">9:41</div><div class="urlbar">aristocut.ro</div>
+<div class="scr br"><div class="stack2">
+<div class="panel"><h2>Notificări</h2>
+<p class="panel-sub">Primești o notificare pe telefonul acesta pentru programările tale. Fără reclame, fără SMS-uri.</p>
+<button class="btn primary block" type="button">Activează notificările</button>
+<p class="meta-line" style="font-size:13px;color:var(--quiet)">Telefonul te va întreba dacă ești de acord. Poți opri oricând de aici.</p>
+</div></div></div><div class="hi"></div></div>
+<figcaption>A · Prompt (nu e abonat încă). Singurul buton brass din ecran. Nimic nu apare din browser până la atingerea butonului.</figcaption></figure>
+
+<figure class="fig"><div class="phone w390"><div class="sb">9:41</div><div class="urlbar">aristocut.ro</div>
+<div class="scr br"><div class="stack2">
+<div class="panel"><h2>Notificări</h2>
+<p class="state on"><i></i>Active pe acest telefon</p>
+<div>
+<div class="push-row"><div class="tx"><label id="l1">Confirmare programare</label><small>Imediat după ce te programezi</small></div><div class="sw-hit"><span class="sw" role="switch" aria-checked="true" aria-labelledby="l1" tabindex="0"></span></div></div>
+<div class="push-row"><div class="tx"><label id="l2">Reamintire</label><small>Cu 2 ore înainte de programare</small></div><div class="sw-hit"><span class="sw" role="switch" aria-checked="true" aria-labelledby="l2" tabindex="0"></span></div></div>
+<div class="push-row"><div class="tx"><label id="l3">Următorul tuns</label><small>O singură amintire când se apropie vremea. Fără insistență.</small></div><div class="sw-hit"><span class="sw" role="switch" aria-checked="false" aria-labelledby="l3" tabindex="0"></span></div></div>
+</div>
+<button class="btn outline block" type="button">Trimite o notificare de probă</button>
+</div></div></div><div class="hi"></div></div>
+<figcaption>B · Setări, abonat. 3 comutatoare separate; rândul întreg e țintă ≥ 56 px. „Următorul tuns” este oprit implicit (acord separat), vezi README §5.</figcaption></figure>
+
+<figure class="fig"><div class="phone w390"><div class="sb">9:41</div><div class="urlbar">aristocut.ro</div>
+<div class="scr br"><div class="stack2">
+<div class="panel"><h2>Notificări</h2>
+<p class="state off"><i></i>Neactivate pe acest telefon</p>
+<p class="notice" data-tone="neutral">Ai alegerile salvate în cont, dar acest telefon nu primește încă notificări.</p>
+<div style="opacity:.55;pointer-events:none">
+<div class="push-row"><div class="tx"><label>Confirmare programare</label></div><div class="sw-hit"><span class="sw" role="switch" aria-checked="true" aria-disabled="true"></span></div></div>
+<div class="push-row"><div class="tx"><label>Reamintire</label></div><div class="sw-hit"><span class="sw" role="switch" aria-checked="true" aria-disabled="true"></span></div></div>
+<div class="push-row"><div class="tx"><label>Următorul tuns</label></div><div class="sw-hit"><span class="sw" role="switch" aria-checked="false" aria-disabled="true"></span></div></div></div>
+<button class="btn primary block" type="button">Activează pe acest telefon</button>
+</div></div></div><div class="hi"></div></div>
+<figcaption>C · Alegerile există în cont, dar dispozitivul nu e abonat (alt telefon / abonament expirat / șters). Comutatoarele se văd estompate; un singur buton pune dispozitivul la loc.</figcaption></figure>
+
+<figure class="fig"><div class="phone w390"><div class="sb">9:41</div><div class="urlbar">aristocut.ro</div>
+<div class="scr br"><div class="stack2">
+<div class="panel"><h2>Notificări</h2>
+<p class="state off"><i></i>Blocate în setările telefonului</p>
+<p class="notice" data-tone="error">Ai refuzat notificările pentru Aristocut, așa că nu le mai putem cere de aici. Le poți porni tu din setările telefonului.</p>
+<ol class="steps"><li><span>Deschide <b>Setări</b> → <b>Notificări</b> → <b>Aristocut</b> (iPhone) sau lângă adresa site-ului → <b>Permisiuni</b> (Android, Chrome)</span></li><li><span>Pornește <b>Permite notificări</b></span></li><li><span>Întoarce-te aici și atinge <b>Verifică din nou</b></span></li></ol>
+<button class="btn secondary block" type="button">Verifică din nou</button>
+<p class="meta-line" style="font-size:13px;color:var(--quiet)">Până atunci primești în continuare emailurile despre programare.</p>
+</div></div></div><div class="hi"></div></div>
+<figcaption>D · Refuzat / blocat (<code>Notification.permission === 'denied'</code>). Fără buton brass, fără a mai apela cererea. Doar pași + „Verifică din nou” (secondary).</figcaption></figure>
+</div>
+
+<!-- 320 + standalone -->
+<div class="row"><h2 class="sec">1–2 · 320 px și aplicație instalată (standalone)</h2>
+<figure class="fig"><div class="phone w320"><div class="sb">9:41</div><div class="urlbar">aristocut.ro</div>
+<div class="scr br" style="padding:0 12px"><div class="stack2"><div class="panel"><h2>Notificări</h2>
+<p class="state on"><i></i>Active pe acest telefon</p>
+<div class="push-row"><div class="tx"><label id="m1">Confirmare programare</label><small>Imediat după programare</small></div><div class="sw-hit"><span class="sw" role="switch" aria-checked="true" aria-labelledby="m1"></span></div></div>
+<div class="push-row"><div class="tx"><label id="m2">Reamintire</label><small>Cu 2 ore înainte</small></div><div class="sw-hit"><span class="sw" role="switch" aria-checked="true" aria-labelledby="m2"></span></div></div>
+<div class="push-row"><div class="tx"><label id="m3">Următorul tuns</label><small>O singură amintire</small></div><div class="sw-hit"><span class="sw" role="switch" aria-checked="false" aria-labelledby="m3"></span></div></div>
+</div></div></div><div class="hi"></div></div><figcaption>320 px: rânduri pe o coloană, text se rupe pe 2 rânduri, comutatorul rămâne la dreapta (nu se micșorează).</figcaption></figure>
+
+<figure class="fig"><div class="phone w390"><div class="sb">9:41</div>
+<div class="scr" style="padding:0 16px"><div class="stack2"><div class="panel"><h2>Notificări</h2>
+<p class="panel-sub">Primești o notificare pe telefonul acesta pentru programările tale.</p>
+<button class="btn primary block" type="button">Activează notificările</button></div></div></div>
+<div class="tb"><span>Acasă</span><span>Program</span><span class="a">Cont</span><span>Traseu</span><span>Mai mult</span></div><div class="hi"></div></div>
+<figcaption>Standalone (iPhone, adăugat pe ecranul principal): fără bară de adresă; același panou; tab bar-ul de jos rămâne, panoul are padding-jos = tab bar + safe area (≈ 106 px). Aici iOS permite cererea de permisiune.</figcaption></figure>
+
+<figure class="fig"><div class="phone w390"><div class="sb">9:41</div>
+<div class="scr" style="padding:0 16px"><div class="stack2"><div class="panel" style="margin-top:14px"><span class="eyebrow">Programare confirmată</span><h2>Marți, 15 dec. · 15:30</h2><p class="panel-sub">Tuns + barbă cu Vlad. Ți-am trimis și un email.</p></div>
+<div class="panel"><h3 style="font:600 17px var(--sans)">Vrei o reamintire pe telefon?</h3><p class="panel-sub">Îți scriem cu 2 ore înainte. Doar despre programarea ta.</p>
+<button class="btn secondary block" type="button">Activează notificările</button><button class="btn text" type="button">Nu, mulțumesc</button></div>
+<button class="btn primary block" type="button">Gata</button></div></div><div class="hi"></div></div>
+<figcaption>După programare: ofertă discretă (secondary, nu brass; brass rămâne la „Gata”). „Nu, mulțumesc” o ascunde 30 de zile (localStorage). Nu apare dacă e deja abonat sau dacă dispozitivul nu e compatibil (apare atunci textul din §3 doar în Contul meu).</figcaption></figure>
+</div>
+
+<!-- STAFF -->
+<div class="row"><h2 class="sec">1–2 · Personal: Recepție</h2>
+<figure class="fig"><div class="phone w390"><div class="sb">9:41</div><div class="urlbar">aristocut.ro/staff</div>
+<div class="scr br"><div class="stack2" style="margin-top:12px">
+<div class="panel" style="gap:12px"><h2 style="font-size:26px">Notificări pentru Recepție</h2><p class="panel-sub">Află pe loc când se schimbă agenda ta, chiar cu aplicația închisă.</p>
+<button class="btn primary block" type="button">Activează notificările</button></div></div></div><div class="hi"></div></div>
+<figcaption>A · Banner în partea de sus a Agendei (se ascunde după activare sau „Mai târziu” 7 zile). Același flux: cerere doar după atingere.</figcaption></figure>
+
+<figure class="fig"><div class="phone w390"><div class="sb">9:41</div><div class="urlbar">aristocut.ro/staff</div>
+<div class="scr br"><div class="stack2" style="margin-top:12px"><div class="panel"><h2 style="font-size:26px">Notificări</h2>
+<p class="state on"><i></i>Active pe acest telefon</p>
+<div class="push-row"><div class="tx"><label id="s1">Programare nouă</label><small>Când un client se programează la tine</small></div><div class="sw-hit"><span class="sw" role="switch" aria-checked="true" aria-labelledby="s1"></span></div></div>
+<div class="push-row"><div class="tx"><label id="s2">Anulare</label><small>Când un client își anulează ora</small></div><div class="sw-hit"><span class="sw" role="switch" aria-checked="true" aria-labelledby="s2"></span></div></div>
+<div class="push-row"><div class="tx"><label id="s3">Mutare</label><small>Când o programare e mutată</small></div><div class="sw-hit"><span class="sw" role="switch" aria-checked="true" aria-labelledby="s3"></span></div></div>
+<p class="meta-line" style="font-size:13px;color:var(--quiet)">Primești doar programările tale. Emailul continuă să meargă.</p>
+</div></div></div><div class="hi"></div></div>
+<figcaption>B · Setări personal (în Recepție, sub „Luna aceasta”, plus linkul „Notificări” din banner). Trei comutatoare, implicit toate pornite după activare.</figcaption></figure>
+
+<figure class="fig"><div class="phone w320"><div class="sb">9:41</div><div class="urlbar">aristocut.ro/staff</div>
+<div class="scr br" style="padding:0 12px"><div class="stack2" style="margin-top:12px"><div class="panel"><h2 style="font-size:24px">Notificări</h2>
+<p class="state off"><i></i>Neactivate pe acest telefon</p>
+<p class="notice" data-tone="neutral">Alegerile tale sunt salvate. Acest telefon nu e încă abonat.</p>
+<button class="btn primary block" type="button">Activează pe acest telefon</button></div></div></div><div class="hi"></div></div>
+<figcaption>C · 320 px, personal, dispozitiv neabonat. Blocat de browser = aceeași explicație ca la client (D).</figcaption></figure>
+</div>
+
+<!-- UNSUPPORTED -->
+<div class="row"><h2 class="sec">3 · Dispozitive fără suport (în panoul Notificări, același loc)</h2>
+<figure class="fig"><div class="phone w390"><div class="sb">9:41</div><div class="urlbar">aristocut.ro</div>
+<div class="scr br"><div class="stack2"><div class="panel"><h2>Notificări</h2>
+<p class="notice" data-tone="neutral">Pe iPhone, notificările merg doar după ce adaugi Aristocut pe ecranul principal.</p>
+<ol class="steps"><li><span>Atinge <b>Partajează</b> (pătratul cu săgeata) în Safari</span></li><li><span>Alege <b>Adaugă pe ecranul principal</b></span></li><li><span>Deschide <b>Aristocut</b> de pe ecranul principal și activează notificările din Contul meu</span></li></ol>
+<p class="meta-line" style="font-size:13px;color:var(--quiet)">Ai nevoie de iOS 16.4 sau mai nou. Emailurile despre programare merg oricum.</p></div></div></div><div class="hi"></div></div>
+<figcaption>E · iPhone, iOS ≥ 16.4, în Safari (nu standalone). Fără buton de activare: ar eșua.</figcaption></figure>
+<figure class="fig"><div class="phone w390"><div class="sb">9:41</div><div class="urlbar">aristocut.ro</div>
+<div class="scr br"><div class="stack2"><div class="panel"><h2>Notificări</h2>
+<p class="notice" data-tone="neutral">Telefonul sau browserul acesta nu poate primi notificări de la site (pe iPhone, e nevoie de iOS 16.4 sau mai nou).</p>
+<p class="panel-sub">Poți actualiza iPhone-ul din Setări → General → Actualizare software, sau poți deschide site-ul în Chrome pe Android. Până atunci, primești emailuri pentru fiecare programare.</p></div></div></div><div class="hi"></div></div>
+<figcaption>F · iOS &lt; 16.4, browsere fără Push API (ex. unele browsere în aplicații): explicație, fără buton, fără panică.</figcaption></figure>
+</div>
+
+<!-- LOCK SCREEN -->
+<div class="row"><h2 class="sec">4 · Texte pe ecranul de blocare (sintetic; fără nume sau telefoane)</h2>
+<figure class="fig"><div class="lock"><div class="clock">9:41</div><div class="date">marți, 15 decembrie</div>
+<div class="ntlist">
+<div class="nt"><img src="../../../dist/assets/icon-192.png" alt=""><b>Programare nouă</b><em>acum</em><span>Marți, 15:30</span></div>
+<div class="nt"><img src="../../../dist/assets/icon-192.png" alt=""><b>Programare anulată</b><em>2 min</em><span>Marți, 17:00</span></div>
+<div class="nt"><img src="../../../dist/assets/icon-192.png" alt=""><b>Programare mutată</b><em>5 min</em><span>Acum miercuri, 12:00</span></div></div></div>
+<figcaption>Personal. Titlul spune ce, corpul spune când. Zero nume/telefoane/servicii. Atingere → Recepție, Agenda zilei respective.</figcaption></figure>
+<figure class="fig"><div class="lock"><div class="clock">9:41</div><div class="date">marți, 15 decembrie</div>
+<div class="ntlist">
+<div class="nt"><img src="../../../dist/assets/icon-192.png" alt=""><b>Programarea ta e confirmată</b><em>acum</em><span>Joi, 17 dec., 15:30 · Aristocut</span></div>
+<div class="nt"><img src="../../../dist/assets/icon-192.png" alt=""><b>Ne vedem în 2 ore</b><em>13:30</em><span>Azi la 15:30, Nițu Vasile 67</span></div>
+<div class="nt"><img src="../../../dist/assets/icon-192.png" alt=""><b>E vremea unui tuns?</b><em>10:00</em><span>Au trecut 4 săptămâni. Programează-te.</span></div></div></div>
+<figcaption>Client: confirmare, reamintire, „Următorul tuns”. Pe ecranul de blocare apare doar ora și locul, nu serviciul sau frizerul.</figcaption></figure>
+</div>
+
+<!-- 5 timing -->
+<div class="row"><h2 class="sec">5 · Opțiuni de timp (vezi README §5 pentru detalii)</h2>
+<table class="table"><tr><th>Opțiune</th><th>Reamintire</th><th>„Următorul tuns”</th></tr>
+<tr><td><b>A · Calm</b> (recomandată)</td><td>O singură: cu 2 h înainte (nu înainte de 08:30)</td><td>În ziua estimată, la 10:00; dacă ziua e închisă, în următoarea zi deschisă. O singură dată pe ciclu; încă una după 7 zile doar dacă nu are programare.</td></tr>
+<tr><td><b>B · Dublă</b></td><td>Cu 24 h înainte (18:00 ziua dinainte pentru orele de dimineață) + 2 h înainte</td><td>Cu 2 zile înainte, la 17:00; o singură dată</td></tr>
+<tr><td><b>C · Minimă</b></td><td>Doar cu 24 h înainte</td><td>Doar la cerere explicită (oprit implicit); o dată pe ciclu, la 10:00</td></tr></table></div>
+</body></html>

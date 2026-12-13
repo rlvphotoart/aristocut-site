@@ -412,7 +412,16 @@
       if (isStaff === true) {
         Supa.mode.set('staff');
         $('[data-to-client]').hidden = false;
-        show('desk'); showTab('scan'); loadStaff(); loadMailbox(); loadMonth(null); window.AristoAgenda.start(); return;
+        const pushDay = new URLSearchParams(location.search).get('zi');
+        const agendaDay = /^\d{4}-\d{2}-\d{2}$/.test(pushDay || '') ? pushDay : null;
+        show('desk');
+        showTab(agendaDay ? 'agenda' : 'scan');
+        loadStaff();
+        loadMailbox();
+        loadMonth(null);
+        window.AristoAgenda.start(agendaDay);
+        window.AristoPush?.refresh();
+        return;
       }
       $('[data-denied-email]').textContent = s.user?.email || '';
       show('denied');

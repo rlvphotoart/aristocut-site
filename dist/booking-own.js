@@ -248,6 +248,7 @@
     $('[data-done-sub]').textContent = `${a.service_name}, ${barberLabel(a.barber === 'Frizer' ? '' : a.barber)}.`;
     show('done');
     $('[data-view="done"]').focus();
+    window.AristoPush?.refresh();
   };
   const icsStamp = (iso) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   $('[data-done-ics]').addEventListener('click', () => {
@@ -272,6 +273,14 @@
 
   // ---------- My appointments: move and cancel ----------
 
+  const pushTarget = new URLSearchParams(location.search).get('id');
+  const focusPushBooking = () => {
+    if (!pushTarget) return;
+    const target = document.querySelector('.push-highlight') || $('[data-mine]:not([hidden]) h2');
+    target?.scrollIntoView?.({ block: 'center' });
+    if (target) { target.tabIndex = -1; target.focus({ preventScroll: true }); }
+  };
+
   const renderMine = (mine) => {
     const panel = $('[data-mine]');
     const up = mine?.upcoming || [];
@@ -279,6 +288,7 @@
     $('[data-mine-list]').replaceChildren(...up.map((a) => {
       const li = document.createElement('li');
       li.className = 'appt';
+      if (String(a.id) === pushTarget) li.classList.add('push-highlight');
       const text = document.createElement('div');
       const title = document.createElement('b');
       title.textContent = longWhen(a.at);
@@ -353,6 +363,7 @@
     const p = takePending();
     await loadMine();
     show('book');
+    focusPushBooking();
     if (p?.service && p?.at) {
       state.service = state.services.find((s) => s.code === p.service) || state.service;
       state.barber = p.barber || '';
@@ -394,9 +405,15 @@
 
     let signedIn = false;
     try { signedIn = !!(await Supa.consumeRedirect()) || !!(await Supa.session()); } catch { signedIn = false; }
+    if (pushTarget && !signedIn) {
+      show('signin');
+      step('email', false);
+      return;
+    }
     if (signedIn && sessionStorage.getItem(PENDING)) { await afterSignIn(); return; }
     await loadMine();
     show('book');
+    focusPushBooking();
     loadSlots();
   }
 

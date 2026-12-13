@@ -118,7 +118,7 @@
     const last = `Ultima vizită: ${Club.date(s.last_visit_at)} (${Club.weeksAgo(s.last_visit_at)}).`;
     why.textContent = s.cadence_days
       ? `De obicei revii la ${Club.weeks(s.cadence_days)}. ${last}`
-      : `Am pus 4 săptămâni, cât revin de obicei clienții. După încă o vizită calculăm ritmul tău. ${last}`;
+      : `Data este estimată. După încă o vizită calculăm ritmul tău. ${last}`;
     const until = s.rhythm_until && new Date(s.rhythm_until).getTime() > Date.now();
     const bonus = s.settings?.rhythm_bonus;
     if (until && bonus) {
@@ -554,6 +554,7 @@
         return;
       }
       show('account');
+      window.AristoPush?.refresh();
       await loadAccount();
       refreshQr();
     } catch (err) {

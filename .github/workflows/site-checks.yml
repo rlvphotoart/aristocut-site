@@ -28,7 +28,7 @@ jobs:
       - name: Recepție agenda forms submit the selected values
         run: |
           npm ci --prefix tests --ignore-scripts
-          node --test tests/staff_agenda_dom_test.mjs
+          node --test tests/staff_agenda_dom_test.mjs tests/push_worker_test.mjs tests/push_delivery_test.mjs tests/push_settings_test.mjs
       - name: booking-mail Edge Function sends and reports correctly (fake Supabase and Brevo)
         run: node tests/booking_mail_fn_test.mjs
 
@@ -55,3 +55,5 @@ jobs:
         run: bash tests/bookings_test.sh
       - name: booking emails are queued for the right people and claimed once
         run: bash tests/booking_mail_test.sh
+      - name: Web Push queue, preferences and account deletion
+        run: bash tests/push_test.sh

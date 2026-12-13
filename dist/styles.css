@@ -718,3 +718,44 @@ textarea.input { min-height: 104px; padding: 14px 16px; resize: vertical; line-h
 .agenda-step { display: grid; grid-template-columns: 52px minmax(0, 1fr) 52px; gap: 8px; align-items: center; text-align: center; }
 .agenda-step .btn { min-height: 52px; font-size: 20px; }
 .agenda-step output { font-variant-numeric: tabular-nums; }
+
+/* Web Push settings */
+.push-content { display: grid; gap: .75rem; min-width: 0; }
+.push-settings .btn, .push-banner .btn { min-height: 48px; justify-self: start; white-space: normal; }
+.push-settings .notice, .push-banner { overflow-wrap: anywhere; }
+.push-steps { padding-inline-start: 1.5rem; }
+.push-switch.btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: start;
+  gap: .75rem;
+  width: 100%;
+  min-height: 64px;
+  padding-inline: .5rem;
+  border-bottom: 1px solid var(--hairline);
+}
+.push-switch strong, .push-switch small { display: block; }
+.push-switch small { color: var(--muted); }
+.push-switch:disabled { opacity: .45; }
+.push-track {
+  flex: 0 0 48px;
+  box-sizing: border-box;
+  height: 28px;
+  border: 2px solid var(--quiet);
+  border-radius: 999px;
+  padding: 3px;
+  background: var(--deep);
+}
+.push-track::before {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--quiet);
+}
+.push-switch[aria-checked="true"] .push-track { border-color: var(--cream); background: var(--olive); }
+.push-switch[aria-checked="true"] .push-track::before { margin-inline-start: auto; background: var(--cream); }
+.push-settings :focus-visible, .push-banner :focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
+.push-highlight { outline: 3px solid var(--brass); outline-offset: 2px; }
