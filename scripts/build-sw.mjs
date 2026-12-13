@@ -14,12 +14,13 @@ import { fileURLToPath } from 'node:url';
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const SW = join(DIST, 'sw.js');
 
-// Not needed offline: the worker itself, print-only and share-preview files, the install-only icons
+// Not needed offline: the worker itself, print-only and share-preview files, the on-demand QR fallback and the install-only icons
 // (the browser fetches those once from the manifest) and the font licence.
 const SKIP = [
   /^sw\.js$/,
   /^\.nojekyll$/,
   /^print\//,
+  /^vendor\/jsQR\.(?:js|LICENSE\.txt)$/,
   /^assets\/og-image\.jpg$/,
   /^assets\/icon-512\.png$/,
   /^assets\/icon-maskable-512\.png$/,

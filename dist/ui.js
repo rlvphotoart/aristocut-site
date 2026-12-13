@@ -1,8 +1,5 @@
 // Shared helpers for Contul meu and /staff: Romanian error messages and the email-code / Google sign-in.
 window.AristoUI = (() => {
-  if (window.ARISTOCUT_CONFIG?.ownBooking === true) {
-    for (const a of document.querySelectorAll('a[href^="https://l.fresha.com/"]:not([data-keep-fresha])')) a.href = 'programare.html';
-  }
   const $ = (sel, root = document) => root.querySelector(sel);
   const ERRORS = {
     offline: 'Nu avem conexiune. Verifică internetul și încearcă din nou.',

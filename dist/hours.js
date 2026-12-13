@@ -1,6 +1,6 @@
 // Live open/closed line based on the regular schedule (Europe/Bucharest).
 // Regular hours: Tuesday–Saturday, 11:00–20:00. On public holidays and over the
-// winter holidays the line points to Fresha instead of guessing.
+// winter holidays the line shows a holiday notice.
 (() => {
   const lines = document.querySelectorAll('[data-open-status]');
   if (!lines.length || typeof Intl === 'undefined') return;
@@ -28,7 +28,7 @@
     let state;
 
     if (HOLIDAYS.has(now.md) || isWinterBreak(now.md)) {
-      text = 'Sărbători · vezi programul pe Fresha';
+      text = 'Sărbători · verifică orele disponibile';
       state = 'holiday';
     } else if (OPEN_DAYS.has(now.weekday) && now.minutes >= OPEN && now.minutes < CLOSE) {
       const left = CLOSE - now.minutes;

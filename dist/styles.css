@@ -587,3 +587,36 @@ textarea.input { min-height: 104px; padding: 14px 16px; resize: vertical; line-h
   .agenda-cols { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
   .appt { grid-template-columns: 1fr auto; align-items: center; }
 }
+
+/* Persistent phone navigation and installed app actions. */
+.tabbar {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(76px, 1.5fr) repeat(2, minmax(0, 1fr));
+  left: calc(10px + env(safe-area-inset-left));
+  right: calc(10px + env(safe-area-inset-right));
+}
+.tabbar a { min-height: 50px; align-content: center; }
+.tabbar .tab-book { min-width: 44px; font-size: 11px; }
+.staff .topbar-inner > .btn { flex: 0 0 auto; padding-inline: 8px; }
+@media (max-width: 759px) {
+  .staff .topbar .wordmark span { display: none; }
+  .staff .topbar-end { gap: 4px; }
+  .staff .topbar-end > .btn { padding-inline: 7px; }
+  .cert-page main { padding-bottom: calc(var(--tabbar-h) + 24px + env(safe-area-inset-bottom)); }
+}
+.update-notice {
+  position: fixed;
+  z-index: 25;
+  bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(440px, calc(100% - 24px));
+  padding: 8px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  background: var(--deep);
+  color: var(--cream);
+}

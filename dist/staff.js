@@ -1,8 +1,6 @@
-// /staff: scan or type the client's rotating code, pick the barber and the service or reward, confirm,
-// then leave a note and up to 2 photos on the client's style card.
 // Points and bonuses are computed in Postgres (staff_confirm_visit / staff_redeem); this page only shows them.
 (() => {
-  const { $, message, showError, busy } = AristoUI;
+  const { $, showError, busy } = AristoUI;
   const views = [...document.querySelectorAll('[data-view]')];
   const show = (name) => views.forEach((v) => { v.hidden = v.dataset.view !== name; });
   const { step } = AristoUI.mountSignin(() => route());
@@ -12,12 +10,10 @@
   const confirmBtn = $('[data-confirm]');
   const result = $('[data-result]');
   const empty = $('[data-client-empty]');
-  const styleForm = $('[data-form="style"]');
+  let submitting = false;
   let current = null; // { code, data }
-  let visit = null;   // { id, photosOk, cardId, uploaded: [] } after a confirmation
 
   const normalise = (raw) => String(raw || '').replace(/^aristocut:/i, '').replace(/[^a-z0-9]/gi, '').toUpperCase();
-  const notice = (el, text, tone = 'ok') => { el.dataset.tone = tone; el.textContent = text; el.hidden = false; };
 
   // ---------- Camera (BarcodeDetector: Chrome on Android, macOS and Windows) ----------
 
@@ -26,13 +22,16 @@
   const cameraBtn = $('[data-camera]');
   let stream = null;
   let scanTimer = null;
-  const canScan = 'BarcodeDetector' in window && !!navigator.mediaDevices?.getUserMedia;
+  let cameraRequest = 0;
+  const canScan = !!navigator.mediaDevices?.getUserMedia;
   if (!canScan) {
     cameraBtn.hidden = true;
     $('[data-scanner-hint]').textContent = 'Browserul acesta nu citește coduri QR. Scrie codul de 6 caractere afișat sub QR.';
   }
 
   const stopCamera = () => {
+    cameraRequest++;
+    cameraBtn.disabled = false;
     clearTimeout(scanTimer);
     stream?.getTracks().forEach((t) => t.stop());
     stream = null;
@@ -41,25 +40,42 @@
   };
 
   const startCamera = async () => {
+    if (submitting || current) return;
     const err = $('#lookup-error');
     err.hidden = true;
+    const request = ++cameraRequest;
+    cameraBtn.disabled = true;
     try {
-      const detector = new BarcodeDetector({ formats: ['qr_code'] });
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+      const camera = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+      if (request !== cameraRequest) { camera.getTracks().forEach((track) => track.stop()); return; }
+      stream = camera;
       video.srcObject = stream;
       await video.play();
+      let decoder = await StaffQR.chooseDecoder(window.BarcodeDetector);
+      if (request !== cameraRequest) return;
+      if (decoder.kind === 'typed') throw new Error('decoder unavailable');
       scanner.classList.add('is-live');
       const tick = async () => {
-        if (!stream) return;
+        if (request !== cameraRequest) return;
+        if (!video.videoWidth) { scanTimer = setTimeout(tick, 250); return; }
         try {
-          const codes = await detector.detect(video);
-          const hit = codes.map((c) => c.rawValue).find((v) => /^aristocut:/i.test(v));
+          const hit = await decoder.read(video);
+          if (request !== cameraRequest) return;
           if (hit) { stopCamera(); lookup(normalise(hit)); return; }
-        } catch { /* frame not ready */ }
-        scanTimer = setTimeout(tick, 250);
+        } catch {
+          decoder = decoder.kind === 'native' ? await StaffQR.chooseDecoder() : { kind: 'typed' };
+          if (request !== cameraRequest) return;
+          if (decoder.kind === 'typed') {
+            stopCamera();
+            showError(err, 'Camera nu poate citi codul. Scrie codul de sub QR.');
+            return;
+          }
+        }
+        if (request === cameraRequest) scanTimer = setTimeout(tick, 250);
       };
       tick();
     } catch (e) {
+      if (request !== cameraRequest) return;
       stopCamera();
       showError(err, e?.name === 'NotAllowedError'
         ? 'Camera nu are permisiune. Permite accesul din setările browserului sau scrie codul.'
@@ -67,6 +83,7 @@
     }
   };
   cameraBtn.addEventListener('click', startCamera);
+  window.addEventListener('pagehide', stopCamera);
 
   // ---------- Barbers ("Tuns de") ----------
 
@@ -112,7 +129,7 @@
 
   const updateConfirm = () => {
     const picked = confirmForm.querySelector('input[name="pick"]:checked');
-    confirmBtn.disabled = !picked;
+    confirmBtn.disabled = submitting || !picked;
     if (!picked) { confirmBtn.textContent = 'Alege serviciul'; return; }
     const d = current.data;
     if (picked.dataset.kind === 'service') {
@@ -125,12 +142,6 @@
   };
   confirmForm.addEventListener('change', (e) => { if (e.target.name === 'pick') updateConfirm(); });
 
-  const photoImg = (id, alt) => {
-    const img = Object.assign(document.createElement('img'), { alt, width: 240, height: 300, loading: 'lazy' });
-    Supa.rpc('style_photo', { p_id: id }).then((b64) => { img.src = `data:image/jpeg;base64,${b64}`; }).catch(() => img.remove());
-    return img;
-  };
-
   const renderClient = (data) => {
     $('[data-client-name]').textContent = data.name;
     const visits = data.visits === 0 ? 'prima vizită' : `${data.visits} ${data.visits === 1 ? 'vizită' : 'vizite'}`;
@@ -138,24 +149,13 @@
     $('[data-today]').hidden = !data.visited_today;
     $('[data-bday-note]').hidden = !data.birthday_month;
 
-    // Last time: what was done, so any barber can repeat it
-    const st = data.style;
-    $('[data-last-style]').hidden = !st;
-    if (st) {
-      $('[data-last-style-meta]').textContent = `Data trecută · ${Club.date(st.at)}${st.barber ? ` · cu ${st.barber}` : ''}`;
-      $('[data-last-style-note]').textContent = st.note || 'Fără notă.';
-      $('[data-last-style-photos]').replaceChildren(...(st.photos || []).map((p) => {
-        const fig = document.createElement('figure');
-        fig.append(photoImg(p.id, `Tunsoarea lui ${data.name} data trecută`));
-        return fig;
-      }));
-    }
-
     const total = bonusTotal();
     const services = $('[data-services]');
     services.querySelectorAll('.choice').forEach((n) => n.remove());
     for (const s of data.services) {
-      services.append(choice('service', s.code, s.name, `${s.price} lei · +${s.price + total} p`, data.visited_today));
+      const option = choice('service', s.code, s.name, `${s.price} lei · +${s.price + total} p`, data.visited_today);
+      option.firstChild.checked = !data.visited_today && s.code === data.booked_service;
+      services.append(option);
     }
     const line = $('[data-bonus-line]');
     line.hidden = !total || data.visited_today;
@@ -170,10 +170,13 @@
   };
 
   async function lookup(code) {
+    if (submitting || current) return;
     const err = $('#lookup-error');
     err.hidden = true;
     if (code.length !== 6) { showError(err, 'Codul are 6 caractere, de exemplu K7MP2Q.'); return; }
     const btn = lookupForm.querySelector('[type="submit"]');
+    if (btn.disabled) return;
+    stopCamera();
     busy(btn, true);
     try {
       const data = await Supa.rpc('staff_lookup', { p_code: code });
@@ -182,6 +185,7 @@
       empty.hidden = true;
       result.hidden = true;
       confirmForm.hidden = false;
+      lookupForm.closest('[data-scan-panel]').hidden = true;
       confirmForm.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     } catch (e) {
       showError(err, e);
@@ -196,114 +200,12 @@
   });
   lookupForm.elements.code.addEventListener('input', (e) => { e.target.value = normalise(e.target.value).slice(0, 6); });
 
-  // ---------- Style card: note + up to 2 photos ----------
-
-  // Photos are scaled to 720 px on the long side and saved as JPEG under 150 KB, straight from the phone.
-  const compress = async (file) => {
-    let source;
-    try {
-      source = await createImageBitmap(file, { imageOrientation: 'from-image' });
-    } catch {
-      source = await new Promise((res, rej) => {
-        const img = new Image();
-        img.onload = () => res(img);
-        img.onerror = rej;
-        img.src = URL.createObjectURL(file);
-      });
-    }
-    const w0 = source.width; const h0 = source.height;
-    const scale = Math.min(1, 720 / Math.max(w0, h0));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(w0 * scale);
-    canvas.height = Math.round(h0 * scale);
-    canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
-    let blob;
-    for (const q of [0.78, 0.68, 0.58, 0.48]) {
-      blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', q));
-      if (blob && blob.size < 150000) break;
-    }
-    const b64 = await new Promise((res) => {
-      const r = new FileReader();
-      r.onload = () => res(String(r.result).split(',')[1]);
-      r.readAsDataURL(blob);
-    });
-    return { b64, url: URL.createObjectURL(blob) };
-  };
-
-  const slots = [];
-  const renderSlots = () => {
-    const box = $('[data-photo-slots]');
-    box.replaceChildren(...[0, 1].map((i) => {
-      const slot = slots[i];
-      const label = document.createElement('label');
-      label.className = 'photo-slot';
-      if (slot) {
-        label.append(Object.assign(document.createElement('img'), { src: slot.url, alt: `Poza ${i + 1}` }));
-        const rm = Object.assign(document.createElement('button'), { type: 'button', className: 'slot-remove', textContent: 'Scoate' });
-        rm.addEventListener('click', async (e) => {
-          e.preventDefault();
-          if (slot.id) { try { await Supa.rpc('staff_delete_style_photo', { p_id: slot.id }); } catch (err) { notice($('[data-style-msg]'), message(err), 'error'); return; } }
-          slots.splice(i, 1);
-          renderSlots();
-        });
-        label.append(rm);
-      } else {
-        label.append(i === slots.length ? 'Adaugă o poză' : '');
-        const input = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' });
-        input.setAttribute('capture', 'environment');
-        input.setAttribute('aria-label', `Poza ${i + 1}`);
-        input.disabled = i !== slots.length;
-        input.addEventListener('change', async () => {
-          const file = input.files?.[0];
-          if (!file) return;
-          label.textContent = 'Se pregătește…';
-          try { slots.push(await compress(file)); } catch { notice($('[data-style-msg]'), 'Poza nu a putut fi citită.', 'error'); }
-          renderSlots();
-        });
-        label.append(input);
-      }
-      return label;
-    }));
-  };
-
-  const openStyle = (out) => {
-    visit = { id: out.visit_id, photosOk: !!out.photos_ok, cardId: null };
-    slots.length = 0;
-    styleForm.reset();
-    styleForm.elements.note.value = current?.data?.style?.note || '';
-    $('[data-photo-area]').hidden = !visit.photosOk;
-    $('[data-photo-off]').hidden = visit.photosOk;
-    $('[data-style-msg]').hidden = true;
-    styleForm.hidden = !visit.id;
-    renderSlots();
-  };
-
-  styleForm.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    if (!visit?.id) return;
-    const msg = $('[data-style-msg]');
-    const btn = styleForm.querySelector('[type="submit"]');
-    busy(btn, true);
-    try {
-      visit.cardId = await Supa.rpc('staff_save_style', { p_visit: visit.id, p_note: styleForm.elements.note.value });
-      for (const slot of slots) {
-        if (slot.id) continue;
-        slot.id = await Supa.rpc('staff_add_style_photo', { p_card: visit.cardId, p_jpeg: slot.b64, p_pick: styleForm.elements.pick.checked });
-      }
-      notice(msg, `Fișa e salvată. ${current?.data?.name || 'Clientul'} o vede în Contul meu.`, 'ok');
-    } catch (err) {
-      notice(msg, message(err), 'error');
-    } finally {
-      busy(btn, false);
-    }
-  });
-
   // ---------- Confirm / redeem ----------
 
   const reset = () => {
     current = null;
-    visit = null;
     confirmForm.hidden = true;
+    lookupForm.closest('[data-scan-panel]').hidden = false;
     result.hidden = true;
     empty.hidden = false;
     $('#confirm-error').hidden = true;
@@ -315,7 +217,10 @@
   confirmForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     const picked = confirmForm.querySelector('input[name="pick"]:checked');
-    if (!picked || !current) return;
+    if (!picked || !current || submitting) return;
+    submitting = true;
+    const resetBtn = $('[data-reset]');
+    resetBtn.disabled = true;
     const err = $('#confirm-error');
     err.hidden = true;
     busy(confirmBtn, true);
@@ -334,7 +239,6 @@
         $('[data-result-sub]').textContent = `Pentru ${current.data.name}. S-au scăzut ${out.spent} puncte. Nu se încasează nimic pentru acest serviciu.`;
       }
       $('[data-result-balance]').textContent = out.balance;
-      openStyle(out);
       if (!month || month === currentMonthKey) loadMonth(null);
       confirmForm.hidden = true;
       result.hidden = false;
@@ -342,6 +246,8 @@
     } catch (e) {
       showError(err, e);
     } finally {
+      submitting = false;
+      resetBtn.disabled = false;
       busy(confirmBtn, false);
       updateConfirm();
     }
