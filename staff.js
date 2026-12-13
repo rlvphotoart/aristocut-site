@@ -12,6 +12,7 @@
   const empty = $('[data-client-empty]');
   let submitting = false;
   let current = null; // { code, data }
+  let scanBooking = null;
 
   const normalise = (raw) => String(raw || '').replace(/^aristocut:/i, '').replace(/[^a-z0-9]/gi, '').toUpperCase();
 
@@ -95,7 +96,7 @@
     box.querySelectorAll('.barber-chip').forEach((n) => n.remove());
     let saved = '';
     try { saved = localStorage.getItem(BARBER_KEY) || ''; } catch { /* private mode */ }
-    const pick = staff.find((s) => s.id === saved) || staff.find((s) => s.me) || staff[0];
+    const pick = staff.find((s) => s.id === scanBooking?.barber_id) || staff.find((s) => s.id === saved) || staff.find((s) => s.me) || staff[0];
     for (const s of staff) {
       const label = document.createElement('label');
       label.className = 'barber-chip';
@@ -210,6 +211,9 @@
     empty.hidden = false;
     $('#confirm-error').hidden = true;
     lookupForm.reset();
+    $('#lookup-error').hidden = true;
+    scanBooking = null;
+    $('[data-scan-booking]').hidden = true;
   };
   $('[data-reset]').addEventListener('click', () => { reset(); lookupForm.elements.code.focus(); });
   $('[data-next]').addEventListener('click', () => { reset(); if (canScan) startCamera(); else lookupForm.elements.code.focus(); });
@@ -350,9 +354,45 @@
   $('[data-month-prev]').addEventListener('click', () => month && loadMonth(shiftMonth(month, -1)));
   $('[data-month-next]').addEventListener('click', () => month && loadMonth(shiftMonth(month, 1)));
 
+  // ---------- Desk navigation ----------
+  const desk = $('[data-view="desk"]');
+  const agenda = $('[data-agenda]');
+  const scanView = $('[data-desk-scan]');
+  const tabs = [...desk.querySelectorAll('[data-desk-tab]')];
+  const showTab = (name) => {
+    const onAgenda = name === 'agenda';
+    if (onAgenda) stopCamera();
+    agenda.hidden = !onAgenda;
+    scanView.hidden = onAgenda;
+    document.body.classList.toggle('staff-agenda-active', onAgenda);
+    for (const tab of tabs) {
+      if (tab.dataset.deskTab === name) tab.setAttribute('aria-current', 'page');
+      else tab.removeAttribute('aria-current');
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (onAgenda) window.AristoAgenda.show();
+  };
+  for (const tab of tabs) tab.addEventListener('click', () => showTab(tab.dataset.deskTab));
+  agenda.addEventListener('agenda-scan', ({ detail }) => {
+    if (submitting || lookupForm.querySelector('[type="submit"]').disabled) return;
+    reset();
+    scanBooking = detail;
+    const context = $('[data-scan-booking]');
+    context.textContent = [detail.time, detail.client || 'Client', detail.service_name, detail.barber].filter(Boolean).join(' · ');
+    context.hidden = false;
+    const barber = [...confirmForm.querySelectorAll('[name="barber"]')].find((input) => input.value === detail.barber_id);
+    if (barber) barber.checked = true;
+    showTab('scan');
+    if (canScan) {
+      cameraBtn.focus();
+      startCamera();
+    } else lookupForm.elements.code.focus();
+  });
+  $('[data-client-tab]').addEventListener('click', () => { stopCamera(); Supa.mode.set('client'); });
+
   // ---------- Router ----------
 
-  $('[data-signout]').addEventListener('click', async () => { stopCamera(); await Supa.signOut(); route(); });
+  $('[data-signout]').addEventListener('click', async () => { stopCamera(); window.AristoAgenda.stop(); reset(); showTab('scan'); await Supa.signOut(); route(); });
   // Staff accounts can switch to their own client account; Contul meu remembers the choice until sign-out.
   $('[data-to-client]').addEventListener('click', () => { stopCamera(); Supa.mode.set('client'); });
 
@@ -372,7 +412,7 @@
       if (isStaff === true) {
         Supa.mode.set('staff');
         $('[data-to-client]').hidden = false;
-        show('desk'); loadStaff(); loadMailbox(); loadMonth(null); window.AristoAgenda?.start(); return;
+        show('desk'); showTab('scan'); loadStaff(); loadMailbox(); loadMonth(null); window.AristoAgenda.start(); return;
       }
       $('[data-denied-email]').textContent = s.user?.email || '';
       show('denied');

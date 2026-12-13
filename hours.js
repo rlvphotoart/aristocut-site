@@ -2,12 +2,13 @@
 // Regular hours: Tuesday–Saturday, 11:00–20:00. On public holidays and over the
 // winter holidays the line shows a holiday notice.
 (() => {
-  const lines = document.querySelectorAll('[data-open-status]');
-  if (!lines.length || typeof Intl === 'undefined') return;
-
   const OPEN = 11 * 60;
   const CLOSE = 20 * 60;
   const OPEN_DAYS = new Set([2, 3, 4, 5, 6]); // 0 = duminică
+  globalThis.AristoHours = Object.freeze({ open: OPEN, close: CLOSE, weekdays: Object.freeze([...OPEN_DAYS]) });
+  if (typeof document === 'undefined') return;
+  const lines = document.querySelectorAll('[data-open-status]');
+  if (!lines.length) return;
   const DAY_NAMES = ['duminică', 'luni', 'marți', 'miercuri', 'joi', 'vineri', 'sâmbătă'];
   // Fixed-date Romanian public holidays (MM-DD). Easter and Rusalii move each year.
   const HOLIDAYS = new Set(['01-01', '01-02', '01-06', '01-07', '01-24', '05-01', '06-01', '08-15', '11-30', '12-01', '12-25', '12-26']);
