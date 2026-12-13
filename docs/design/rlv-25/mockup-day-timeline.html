@@ -1,0 +1,213 @@
+<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>RLV-25 · Recepție: ziua pe ore (mockup, date sintetice)</title>
+<link rel="stylesheet" href="../../../dist/styles.css">
+<style>
+html,body{margin:0}
+body.board{background:#0b0f0c;padding:32px;font-family:var(--sans);color:var(--cream)}
+.row{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start;margin-bottom:48px}
+.row h2.sec{width:100%;font:650 12px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:#dfbd80;margin:0 0 -16px}
+.fig{margin:0}.fig figcaption{margin-top:12px;font:14px/1.4 var(--sans);color:#d2c6b1;max-width:390px}
+.phone{position:relative;overflow:hidden;background:var(--canvas);transform:translateZ(0);border-radius:44px;border:1px solid rgb(210 198 177/.28)}
+.phone .sb{position:absolute;top:0;left:0;right:0;height:47px;z-index:60;display:flex;justify-content:center;align-items:center;font:600 15px var(--sans)}
+.phone .hi{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:#f7efdf;z-index:61;opacity:.9}
+.phone .topbar{position:absolute;left:0;right:0;top:0;padding-top:47px}
+.phone .tabbar{bottom:calc(8px + 34px)}
+
+/* ---- RLV-25 proposal CSS (what engineering adds) ---- */
+:root{--hair2:rgb(210 198 177/.28);--hh:88px;--gutter-t:52px}
+.tl-page{position:absolute;left:0;right:0;top:108px;bottom:0;display:flex;flex-direction:column}
+.dayhead{padding:10px 16px 8px;display:grid;gap:8px;border-bottom:1px solid var(--hairline);background:var(--canvas);z-index:5}
+.dayhead .t{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+.dayhead h2{font:30px/1.05 var(--serif);letter-spacing:-.3px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dayhead .sub{font:13px var(--sans);color:var(--quiet);white-space:nowrap}
+.nav{display:flex;align-items:center;gap:8px}
+.nav .b{min-width:44px;height:44px;display:inline-grid;place-items:center;border:1px solid var(--hair2);border-radius:14px;color:var(--cream);font:600 15px var(--sans);background:none;padding:0 14px}
+.nav .b.az{min-width:64px}.nav .b:disabled{opacity:.45}
+.nav .b svg{width:20px;height:20px}.nav .sp{flex:1}
+.nav .b.rf{border-radius:999px;padding:0}
+.chips2{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 16px 10px;margin:0 -16px}
+.chips2::-webkit-scrollbar{display:none}
+.ch{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--hair2);display:inline-flex;align-items:center;gap:8px;font:600 15px var(--sans);color:var(--muted);background:none}
+.ch[aria-pressed=true]{background:var(--olive);color:var(--cream);border-color:var(--brass)}
+.ch i{width:8px;height:8px;border-radius:50%;background:var(--brass)}
+.scroller{position:relative;flex:1;overflow:hidden}
+.grid{position:absolute;left:0;right:0;top:0}
+.hr{position:absolute;left:0;right:0;height:var(--hh);border-top:1px solid var(--hairline)}
+.hr b{position:absolute;left:12px;top:-9px;background:var(--canvas);padding:0 4px;font:600 13px var(--sans);color:var(--quiet);font-variant-numeric:tabular-nums}
+.hr:after{content:"";position:absolute;left:62px;right:0;top:calc(var(--hh)/2);border-top:1px dashed rgb(210 198 177/.07)}
+.lane{position:absolute;left:62px;right:16px;top:0}
+.bk{position:absolute;left:0;right:0;border-radius:12px;background:var(--surface);border:1px solid var(--hair2);border-left:4px solid var(--brass);padding:6px 10px;overflow:hidden;display:flex;align-items:center;gap:10px;color:var(--cream);text-align:left;font:inherit;min-height:44px;margin-top:1px}
+.bk .tx{min-width:0;flex:1}.bk b{display:block;font:650 15px/1.2 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk span{display:block;font:13px/1.25 var(--sans);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk .st{flex:none;font:650 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--brass)}
+.bk.done{border-left-color:var(--sage);background:#1a221c;color:var(--muted)}.bk.done .st{color:var(--sage)}
+.bk.noshow{border-left-color:var(--clay);background:#1a221c}.bk.noshow .st{color:var(--clay)}
+.bk.block{border-left-color:var(--quiet);background:repeating-linear-gradient(135deg,#1a221c 0 8px,#202a22 8px 16px)}
+.bk.block .st{color:var(--quiet)}
+.bk.sel{outline:2px solid var(--brass);outline-offset:1px}
+.bk.other{opacity:.9}
+.ghost{position:absolute;left:0;right:0;border-radius:12px;border:1.5px dashed var(--brass);background:rgb(223 189 128/.08);display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--brass);font:650 15px var(--sans)}
+.ghost svg{width:18px;height:18px}
+.now{position:absolute;left:52px;right:0;height:0;border-top:2px solid #e9b07a;z-index:3}
+.now:before{content:"";position:absolute;left:-6px;top:-6px;width:10px;height:10px;border-radius:50%;background:#e9b07a}
+.nowl{position:absolute;left:8px;z-index:4;font:650 11px var(--sans);color:#e9b07a;background:var(--canvas);padding:1px 3px;transform:translateY(-50%)}
+.closedhrs{position:absolute;left:0;right:0;background:repeating-linear-gradient(135deg,transparent 0 10px,rgb(210 198 177/.035) 10px 20px)}
+.fab{position:absolute;right:16px;bottom:calc(8px + 34px + 64px + 12px);z-index:30;height:52px;padding:0 20px 0 16px;border-radius:999px;background:var(--brass);color:var(--ink);font:650 16px var(--sans);display:inline-flex;align-items:center;gap:8px;box-shadow:0 6px 20px rgb(0 0 0/.45);border:0}
+.fab svg{width:22px;height:22px}
+.scrim{position:absolute;inset:0;background:rgb(8 11 8/.62);z-index:40}
+.rsheet{position:absolute;left:0;right:0;bottom:0;z-index:45;background:var(--sheet);border:1px solid var(--hairline);border-bottom:0;border-radius:22px 22px 0 0;padding:10px 20px calc(16px + 34px);display:grid;gap:14px}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--quiet);opacity:.6;margin:0 auto 2px}
+.rsheet h3{font:30px/1.1 var(--serif);letter-spacing:-.3px;margin:0}
+.rsheet .eb{font:650 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--brass);margin:6px 0 -6px}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.meta span{padding:6px 11px;border-radius:999px;background:var(--olive);font:600 13.5px var(--sans)}
+.meta span.s{color:var(--brass)}
+.cl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
+.cl .n{font:650 17px var(--sans)}.cl .p{font:15px var(--sans);color:var(--muted)}
+.cl .w{grid-row:1/3;grid-column:2}
+.act{min-height:52px;border-radius:14px;border:1px solid var(--hair2);background:none;color:var(--cream);font:600 16px var(--sans);display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 14px;width:100%}
+.act svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.act.pri{background:var(--brass);color:var(--ink);border-color:var(--brass);min-height:56px;font-size:17px}
+.act.dng{color:#e8a98f;border-color:rgb(208 138 110/.45)}
+.act.sm{min-width:44px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.g3 .act{flex-direction:column;gap:4px;min-height:64px;padding:0 4px;font-size:15px;white-space:nowrap}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:16px;background:var(--deep,#101610);border:1px solid var(--hairline);gap:4px}
+.seg button{min-height:44px;border-radius:12px;border:0;background:none;color:var(--muted);font:600 15px var(--sans)}
+.seg button[aria-selected=true]{background:var(--olive);color:var(--cream)}
+.fld{display:grid;gap:6px;min-width:0}.fld label{font:600 13px var(--sans);color:var(--muted)}
+.inp{height:52px;min-width:0;width:100%;border-radius:14px;border:1px solid var(--hair2);background:var(--surface);color:var(--cream);font:16px var(--sans);padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.inp.ph{color:var(--quiet)}.inp svg{width:18px;height:18px;color:var(--quiet);fill:none;stroke:currentColor;stroke-width:1.8;flex:none}
+.step{display:grid;grid-template-columns:52px 1fr 52px;height:52px;border-radius:14px;border:1px solid var(--hair2);background:var(--surface);overflow:hidden}
+.step button{border:0;background:none;color:var(--cream);font:500 26px var(--sans)}
+.step output{display:grid;place-items:center;font:650 20px var(--sans);font-variant-numeric:tabular-nums}
+.tgl{display:flex;align-items:center;justify-content:space-between;min-height:48px;font:15px var(--sans)}
+.sw{width:52px;height:32px;border-radius:999px;background:var(--olive);border:1px solid var(--hair2);position:relative}.sw:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:var(--muted)}
+.rch{display:flex;gap:8px;flex-wrap:wrap}.rch span{min-height:44px;padding:0 16px;display:inline-flex;align-items:center;border-radius:999px;border:1px solid var(--hair2);font:600 15px var(--sans);color:var(--muted)}
+.rch span.on{background:var(--olive);color:var(--cream);border-color:var(--brass)}
+.toast{position:absolute;left:16px;right:16px;bottom:calc(8px + 34px + 64px + 12px);z-index:50;border-radius:16px;background:#232d25;border:1px solid var(--hair2);padding:0 8px 0 16px;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:8px;font:15px var(--sans);box-shadow:0 8px 24px rgb(0 0 0/.5)}
+.toast button{min-height:44px;padding:0 14px;border:0;background:none;color:var(--brass);font:650 15px var(--sans)}
+.banner{margin:0 16px 8px;padding:10px 14px;border-radius:14px;font:14px/1.35 var(--sans);display:flex;gap:10px;align-items:center}
+.banner.off{background:#2a2a1f;border:1px solid rgb(223 189 128/.35);color:var(--muted)}
+.banner.err{background:#2b1f1b;border:1px solid rgb(208 138 110/.45);color:#f0c9b8}
+.banner button{margin-left:auto;min-height:44px;padding:0 12px;border:1px solid var(--hair2);border-radius:12px;background:none;color:var(--cream);font:600 14px var(--sans)}
+.sk{position:absolute;left:0;right:0;border-radius:12px;background:linear-gradient(90deg,#1d261f,#243026,#1d261f);border:1px solid var(--hairline)}
+.center{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:10px;padding:0 36px}
+.center h4{font:30px/1.1 var(--serif);margin:0}.center p{margin:0;color:var(--muted);font:15px/1.45 var(--sans)}
+.center .act{width:auto;padding:0 22px}
+.lbl{position:absolute;z-index:6;left:0;right:0;text-align:center;font:600 12px var(--sans);color:var(--quiet)}
+.small{border-radius:30px}
+.single .fig figcaption,.single .row>h2.sec{display:none}
+.single .phone{position:fixed;left:0;top:0;border-radius:0;border:0}
+</style>
+<script>document.addEventListener('DOMContentLoaded',()=>{const h=location.hash.slice(1);if(h){document.body.classList.add('single');document.querySelectorAll('.fig').forEach(f=>{if(f.id!=='f-'+h)f.remove()});document.body.style.padding='0';document.querySelectorAll('.row').forEach(r=>{r.style.margin='0'})}})</script>
+</head><body class="board">
+<div id="root"></div>
+<script>
+const I={
+ prev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+ next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+ ref:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+ qr:'<svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>',
+ chk:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ tel:'<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A15 15 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg>',
+ mv:'<svg viewBox="0 0 24 24"><path d="M4 12h16M15 7l5 5-5 5"/></svg>',
+ x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ cal:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>',
+ usr:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>',
+ dn:'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>'
+};
+const HH=88, OPEN=11, CLOSE=20;
+const y=(t)=>{const[h,m]=t.split(':').map(Number);return (h+m/60-OPEN)*HH};
+const bk=(o)=>{const top=y(o.s),h=y(o.e)-y(o.s)-2;
+ return `<button class="bk ${o.c||''} ${o.sel?'sel':''}" style="top:${top}px;height:${h}px"><span class="tx"><b>${o.n}</b>${h>=52?`<span>${o.s}–${o.e} · ${o.sv}</span>`:''}</span><i class="st">${o.st||''}</i></button>`};
+const MINE=[
+ {s:'11:00',e:'11:30',n:'Mihai P.',sv:'Tuns',c:'done',st:'A venit'},
+ {s:'12:00',e:'13:00',n:'Daniel S.',sv:'Tuns + barbă',c:'done',st:'A venit'},
+ {s:'13:00',e:'13:30',n:'Vlad C.',sv:'Tuns',c:'noshow',st:'Nu a venit'},
+ {s:'14:00',e:'15:00',n:'Răzvan T.',sv:'Tuns + barbă',st:'14:00'},
+ {s:'15:30',e:'16:00',n:'Ionuț M.',sv:'Tuns',st:'15:30'},
+ {s:'16:30',e:'17:30',n:'Pauză',sv:'',c:'block',st:'Blocat'},
+ {s:'18:00',e:'18:30',n:'Alex D.',sv:'Tuns',st:'18:00'}
+];
+const OTHER=[
+ {s:'11:30',e:'12:00',n:'Cătălin R.',sv:'Tuns',c:'done',st:'A venit'},
+ {s:'13:00',e:'14:00',n:'Paul N.',sv:'Tuns + barbă',c:'done',st:'A venit'},
+ {s:'14:30',e:'15:00',n:'Ștefan A.',sv:'Tuns',st:'14:30'},
+ {s:'16:00',e:'17:00',n:'Marius G.',sv:'Tuns + barbă',st:'16:00'},
+ {s:'19:00',e:'19:30',n:'Teo L.',sv:'Tuns',st:'19:00'}
+];
+const hours=()=>{let s='';for(let h=OPEN;h<=CLOSE;h++)s+=`<div class="hr" style="top:${(h-OPEN)*HH}px"><b>${h}:00</b></div>`;return s};
+const head=(o={})=>`<div class="dayhead"><div class="t"><h2>${o.title||'Marți, 15 dec.'}</h2><span class="sub">${o.sub||'Azi'}</span></div>
+ <div class="nav"><button class="b" aria-label="Ziua de dinainte">${I.prev}</button><button class="b az" ${o.today===false?'':'disabled'}>Azi</button><button class="b" aria-label="Ziua următoare">${I.next}</button><span class="sp"></span><button class="b rf" aria-label="Reîncarcă">${I.ref}</button></div>
+ <div class="chips2" role="group" aria-label="Frizer">${(o.chips||[['Eu · Tudor',1],['Matei',0],['Sorin',0]]).map(c=>`<button class="ch" aria-pressed="${c[1]?'true':'false'}">${c[1]?'<i></i>':''}${c[0]}</button>`).join('')}</div></div>`;
+const tabbar=`<nav class="tabbar staff-bar" aria-label="Recepție"><a href="#">${I.qr.replace('<svg','<svg class="ico"')}Scanare</a><a href="#" aria-current="page" style="color:var(--cream);background:var(--olive)">${I.cal.replace('<svg','<svg class="ico"')}Agenda</a><a href="#">${I.usr.replace('<svg','<svg class="ico"')}Ca client</a></nav>`;
+const topbar=`<header class="topbar"><div class="wrap topbar-inner"><a class="wordmark" href="#">aristocut <span>recepție</span></a><div class="topbar-end"><button class="btn text" type="button" style="min-width:44px">Ieși</button><span class="plate plate-sm">67</span></div></div></header>`;
+const phone=(w,h,inner,cls='')=>`<div class="phone ${cls}" style="width:${w}px;height:${h}px"><div class="sb"><b>9:41</b></div>${topbar}${inner}<div class="hi"></div></div>`;
+const lane=(items,extra='')=>`<div class="lane">${items.map(bk).join('')}${extra}</div>`;
+const scroll=(offsetH,body,hCls='')=>`<div class="scroller"><div class="grid" style="top:${-offsetH*HH}px;height:${(CLOSE-OPEN)*HH+40}px">${hours()}${body}</div></div>`;
+const nowAt=(t)=>`<div class="now" style="top:${y(t)}px"></div><span class="nowl" style="top:${y(t)}px">${t}</span>`;
+const page=(h,sc,extra='')=>`<div class="tl-page">${h}${sc}</div>${extra}${tabbar}`;
+const fab=`<button class="fab">${I.plus}Adaugă</button>`;
+const bkSheet=(o)=>`<div class="scrim"></div><div class="rsheet"><div class="grab"></div>
+<p class="eb">Programare · ${o.time}</p><h3>${o.name}</h3>
+<div class="meta"><span>${o.svc}</span><span>${o.time}</span><span class="s">${o.st}</span></div>
+<div class="cl"><span class="n">${o.phone}</span><span class="p">programat online · ${o.barber}</span><button class="act sm w" style="width:auto;padding:0 16px" aria-label="Sună">${I.tel}Sună</button></div>
+<button class="act pri">${I.qr}Confirmă vizita · scanează QR</button>
+<div class="g3"><button class="act">${I.chk}A venit</button><button class="act">${I.mv}Mută</button><button class="act dng">${I.x}Anulează</button></div>
+<button class="act" style="min-height:44px;border:0;color:var(--quiet);font-size:15px">Nu a venit</button></div>`;
+const tabs=(on)=>`<div class="seg" role="tablist"><button role="tab" aria-selected="${on==0}">Programare</button><button role="tab" aria-selected="${on==1}">Blochează timp</button></div>`;
+const stepper=(v,l)=>`<div class="fld"><label>${l}</label><div class="step"><button aria-label="Cu 15 minute mai devreme">−</button><output>${v}</output><button aria-label="Cu 15 minute mai târziu">+</button></div></div>`;
+const addSheet=`<div class="scrim"></div><div class="rsheet"><div class="grab"></div>${tabs(0)}
+<div class="g2">${stepper('15:00','Ora')}<div class="fld"><label>Frizer</label><div class="inp">Tudor ${I.dn}</div></div></div>
+<div class="fld"><label>Serviciu</label><div class="inp">Tuns · 30 min ${I.dn}</div></div>
+<div class="fld"><label>Numele clientului</label><div class="inp ph">ex. Andrei P.</div></div>
+<div class="fld"><label>Telefon (opțional)</label><div class="inp ph">07xx xxx xxx</div></div>
+<button class="act pri">Adaugă în agendă</button></div>`;
+const blockSheet=`<div class="scrim"></div><div class="rsheet"><div class="grab"></div>${tabs(1)}
+<div class="g2">${stepper('15:00','De la')}${stepper('16:00','Până la')}</div>
+<div class="fld"><label>Motiv</label><div class="rch"><span class="on">Pauză</span><span>Masă</span><span>Liber</span><span>Altceva</span></div></div>
+<div class="tgl"><span>Toată ziua (zi liberă, concediu)</span><span class="sw"></span></div>
+<button class="act pri">Blochează timpul</button></div>`;
+const moveSheet=`<div class="scrim"></div><div class="rsheet"><div class="grab"></div><p class="eb">Agenda</p><h3>Mută programarea</h3>
+<p style="margin:0;color:var(--muted);font:15px/1.4 var(--sans)">Răzvan T., Tuns + barbă, acum marți la 14:00 cu Tudor.</p>
+<div class="g2"><div class="fld"><label>Ziua</label><div class="step"><button aria-label="Ziua dinainte">‹</button><output style="font-size:16px">mie 16 dec.</output><button aria-label="Ziua următoare">›</button></div></div>${stepper('14:30','Ora')}</div>
+<div class="fld"><label>Frizer</label><div class="inp">Tudor ${I.dn}</div></div>
+<button class="act pri">Mută programarea</button><button class="act" style="min-height:44px;border:0;color:var(--muted)">Renunță</button></div>`;
+
+const FR=[];const add=(id,sec,cap,html)=>FR.push({id,sec,cap,html});
+// 1 default
+add('timeline','A · Ziua pe ore (390 × 844)','<b>1 · Ziua mea</b><br>Implicit: programările mele, de la ora curentă în sus. Navigația zilei (‹ Azi › + reîncarcă) rămâne fixă sus și încape la 320 px. Atingi o programare → foaia de detalii. Atingi un loc gol → foaia „Adaugă”. Butonul „Adaugă” e scurtătura fără loc ales.',
+ phone(390,844,page(head(),scroll(1.4,lane(MINE,'')+nowAt('13:40')),fab)));
+add('timeline-other','A · Ziua pe ore (390 × 844)','<b>2 · Alt frizer</b><br>Comutatorul de sus arată agenda colegului (un frizer pe ecran, nu coloane înghesuite). Poți acționa și acolo. Punctul brass marchează „eu”.',
+ phone(390,844,page(head({chips:[['Eu · Tudor',0],['Matei',1],['Sorin',0]]}),scroll(1.4,lane(OTHER,'')+nowAt('13:40')),fab)));
+add('sheet-booking','B · Foi (bottom sheet)','<b>3 · Detalii programare</b><br>Orice acțiune e la 2 atingeri de ecranul zilei: 1) atingi programarea, 2) acțiunea. „Anulează” se execută imediat, cu „Anulează acțiunea” 6 s în loc de confirmare în plus (ca în RLV-10).',
+ phone(390,844,page(head(),scroll(1.4,lane(MINE.map(m=>m.n=='Răzvan T.'?{...m,sel:1}:m))+nowAt('13:40')))+bkSheet({time:'14:00–15:00',name:'Răzvan T.',svc:'Tuns + barbă',st:'Programat',phone:'0700 000 123',barber:'Tudor'})));
+add('sheet-add','B · Foi (bottom sheet)','<b>4 · Adaugă programare</b><br>Se deschide la atingerea unui loc gol (aici 15:00, liber între 15:00 și 15:30), cu ora completată. Ora se schimbă cu − / + din 15 în 15 min (fără input de tip time, care iese din ecran pe iPhone). Telefonul e opțional; fără notițe despre client.',
+ phone(390,844,page(head(),scroll(1.4,lane(MINE,`<div class="ghost" style="top:${y('15:00')}px;height:${HH/2-2}px">${I.plus}15:00</div>`)+nowAt('13:40')))+addSheet));
+add('sheet-block','B · Foi (bottom sheet)','<b>5 · Blochează timp</b><br>Același loc, al doilea tab. „De la / Până la” cu − / +. Motiv: patru butoane în loc de text liber. „Toată ziua” ascunde orele.',
+ phone(390,844,page(head(),scroll(1.4,lane(MINE,`<div class="ghost" style="top:${y('15:00')}px;height:${HH-2}px">${I.plus}15:00–16:00</div>`)+nowAt('13:40')))+blockSheet));
+add('sheet-move','B · Foi (bottom sheet)','<b>6 · Mută</b><br>Aceeași formă: zi cu ‹ ›, ora cu − / +, frizerul. Fără date native care depășesc cardul.',
+ phone(390,844,page(head(),scroll(1.4,lane(MINE.map(m=>m.n=='Răzvan T.'?{...m,sel:1}:m))+nowAt('13:40')))+moveSheet));
+add('toast','C · Stări (390 × 844)','<b>7 · După „Anulează”</b><br>Programarea dispare din zi, apare 6 s bara „Anulat · Anulează acțiunea”.',
+ phone(390,844,page(head(),scroll(1.4,lane(MINE.filter(m=>m.n!=='Răzvan T.'))+nowAt('13:40')),`<div class="toast"><span>Programarea lui Răzvan T. a fost anulată</span><button>Anulează acțiunea</button></div>`)));
+add('loading','C · Stări (390 × 844)','<b>8 · Se încarcă</b><br>Scheletul păstrează orele și navigația; butonul de reîncărcare e dezactivat. <code>aria-busy="true"</code>.',
+ phone(390,844,page(head(),scroll(0,`<div class="lane">${[['11:00','11:30'],['12:00','13:00'],['14:00','14:30'],['15:30','16:30'],['17:00','17:30']].map(([a,b])=>`<div class="sk" style="top:${y(a)}px;height:${y(b)-y(a)-2}px"></div>`).join('')}</div>`))));
+add('empty','C · Stări (390 × 844)','<b>9 · Zi liberă de programări</b><br>Orele rămân vizibile (poți adăuga); mesaj scurt peste grilă, nu în locul ei.',
+ phone(390,844,page(head({title:'Joi, 17 dec.',sub:'în 2 zile',today:false}),scroll(0,`<div class="lane"></div>`)+`<div class="center" style="top:300px;bottom:auto;inset:auto 0 auto 0;top:330px"><h4>Nicio programare</h4><p>Atinge o oră liberă ca să adaugi una.</p></div>`)));
+add('closed','C · Stări (390 × 844)','<b>10 · Salon închis</b><br>Duminica/sărbători: banner, grila nu mai e tăiată pe program, dar rămâne folosibilă (programări manuale).',
+ phone(390,844,page(head({title:'Duminică, 20 dec.',sub:'în 5 zile',today:false}),`<div class="banner off" style="margin-top:10px"><span>Salonul e închis în ziua aceasta. Programările de aici sunt adăugate manual.</span></div>`+scroll(0,`<div class="closedhrs" style="top:0;height:${(CLOSE-OPEN)*HH}px"></div><div class="lane"></div>`))));
+add('offline','C · Stări (390 × 844)','<b>11 · Fără internet</b><br>Se păstrează ultima agendă încărcată (cu ora încărcării); „Adaugă”, „Mută”, „Anulează” sunt dezactivate până revine conexiunea. Reîncarcă încearcă din nou.',
+ phone(390,844,page(head(),`<div class="banner off"><span>Ești offline · agenda de la 13:32</span><button>Încearcă</button></div>`+scroll(1.4,lane(MINE)+nowAt('13:40')),`<button class="fab" style="opacity:.45">${I.plus}Adaugă</button>`)));
+add('error','C · Stări (390 × 844)','<b>12 · Eroare</b><br>Mesaj clar + „Reîncearcă”; nu golește grila. Eroarea la o acțiune (ex. ora s-a ocupat între timp) apare în foaie, deasupra butonului.',
+ phone(390,844,page(head(),`<div class="banner err"><span>Nu am putut încărca agenda. Încearcă din nou.</span><button>Reîncearcă</button></div>`+scroll(1.4,`<div class="lane"></div>`))));
+// width checks
+const w320=phone(320,640,page(head({title:'Miercuri, 16 dec.',sub:'mâine',today:false,chips:[['Eu · Tudor',1],['Matei',0],['Sorin',0]]}),scroll(0,lane(MINE.slice(0,4)))),'small');
+add('w320','D · Lățimi (fără scroll orizontal)','<b>13 · 320 px</b> (iPhone SE 1): titlul se taie cu „…” dacă nu încape, navigația rămâne pe un rând, comutatorul de frizeri derulează orizontal doar în interiorul lui.',w320);
+add('w430','D · Lățimi (fără scroll orizontal)','<b>14 · 430 px</b> (Pro Max): aceleași reguli, mai mult text pe card.',
+ phone(430,880,page(head({title:'Miercuri, 16 dec.',sub:'mâine',today:false}),scroll(0,lane(MINE.slice(0,5)))),'small'));
+let out='',last='';for(const f of FR){if(f.sec!==last){if(last)out+='</div>';out+=`<div class="row"><h2 class="sec">${f.sec}</h2>`;last=f.sec}out+=`<figure class="fig" id="f-${f.id}">${f.html}<figcaption>${f.cap}</figcaption></figure>`}
+document.getElementById('root').innerHTML=out+'</div>';
+// fix main padding for chips scroller overflow at small widths
+document.querySelectorAll('.chips2').forEach(c=>c.style.marginRight='-16px');
+</script></body></html>

@@ -1,6 +1,4 @@
-// Recepție → Agenda: one day of appointments per barber, with "A venit", "Nu a venit", "Mută" and "Anulează",
-// phone / walk-in bookings by name, and blocked time (breaks, days off). staff.js calls AristoAgenda.start()
-// once the desk is shown. Every rule is checked again in Postgres (staff_* functions in the bookings migration).
+// Recepție day view. Booking rules and authorisation are enforced by the existing RPCs.
 window.AristoAgenda = (() => {
   const { $, showError, busy } = AristoUI;
   const TZ = 'Europe/Bucharest';
@@ -11,14 +9,18 @@ window.AristoAgenda = (() => {
   let data = null;
   let services = [];
   let req = 0;
-  let moving = null;
 
   // ---------- Dates ----------
 
-  const todayKey = () => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date());
+  const dateParts = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+  const dateKey = (date) => {
+    const parts = Object.fromEntries(dateParts.formatToParts(date).map(({ type, value }) => [type, value]));
+    return [parts.year, parts.month, parts.day].join('-');
+  };
+  const todayKey = () => dateKey(new Date());
   const keyDate = (key) => { const [y, m, d] = key.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
   const addDays = (key, n) => { const d = keyDate(key); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-  const dayTitle = (key) => new Intl.DateTimeFormat('ro-RO', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).format(keyDate(key));
+  const dayTitle = (key) => new Intl.DateTimeFormat('ro-RO', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'short' }).format(keyDate(key));
   const timeOf = (iso) => new Intl.DateTimeFormat('ro-RO', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
   // "2026-12-15" + "11:30" → "2026-12-15T11:30:00+02:00" (Bucharest offset on that day, summer time included)
   const offsetAt = (date) => (new Intl.DateTimeFormat('en-US', { timeZone: TZ, timeZoneName: 'longOffset' })
@@ -30,120 +32,199 @@ window.AristoAgenda = (() => {
     return `${key}T${hhmm}:00${offsetAt(new Date(guess))}`;
   };
 
-  const STATUS = {
-    booked: 'Programat', done: 'A venit', no_show: 'Nu a venit', cancelled: 'Anulat'
+  const { minutes, time, bounds, position, lastSlot, slotAt, layout, actions, runAction, formRequest } = AristoTimeline;
+  const scroll = $('[data-agenda-scroll]');
+  const grid = $('[data-agenda-grid]');
+  const chips = $('[data-agenda-chips]');
+  const dialog = $('[data-agenda-sheet]');
+  const title = $('#agenda-sheet-title');
+  const details = $('[data-booking-details]');
+  const segment = $('[data-add-segment]');
+  const forms = [...dialog.querySelectorAll('form')];
+  const addButton = $('[data-agenda-add]');
+  const toast = $('[data-agenda-toast]');
+  const undoButton = $('[data-agenda-undo]');
+  let barber = null;
+  let loadedDay = null;
+  let loadedAt = null;
+  let pending = false;
+  let failed = false;
+  let saving = false;
+  let scrollOnShow = false;
+  let trigger = null;
+  let selected = null;
+  let sheetDay = null;
+  let undo = null;
+  let toastTimer;
+  const STATUS = { booked: 'Programat', done: 'A venit', no_show: 'Nu a venit', cancelled: 'Anulat', block: 'Blocat' };
+  const LABEL = {
+    scan: 'Confirmă vizita · scanează QR', move: 'Mută', cancelled: 'Anulează',
+    no_show: 'Nu a venit', booked: 'Înapoi la programat', unblock: 'Deblochează'
   };
 
-  // ---------- Render ----------
-
-  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-  const actionBtn = (label, act, id, cls = 'btn text') => {
-    const b = el('button', cls, label);
-    b.type = 'button';
-    b.dataset.act = act;
-    b.dataset.id = id;
-    return b;
+  const el = (tag, cls, text) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
   };
+  const button = (text, cls) => Object.assign(el('button', cls, text), { type: 'button' });
+  const schedule = (key = day) => bounds(key, data?.settings ?? undefined);
+  const localMinute = (iso) => dateKey(new Date(iso)) < day ? 0
+    : dateKey(new Date(iso)) > day ? 1440 : minutes(timeOf(iso));
+  const canEdit = () => navigator.onLine && !pending && !failed && loadedDay === day && !!barber;
+  const currentEntries = () => loadedDay !== day ? [] : [
+    ...data.appointments.filter((a) => a.barber_id === barber).map((a) => ({
+      ...a, start: localMinute(a.at), end: localMinute(a.ends)
+    })),
+    ...data.blocks.filter((b) => b.barber_id === barber).map((b) => ({
+      ...b, status: 'block', start: localMinute(b.from), end: localMinute(b.to)
+    }))
+  ];
 
-  const renderAppointment = (a) => {
-    const li = el('li', `agenda-item is-${a.status}`);
-    const head = el('div', 'agenda-time', `${a.time}–${a.end_time}`);
-    const body = el('div', 'agenda-body');
-    const who = el('b', null, a.client || 'Client');
-    body.append(who);
-    const meta = [a.service_name, STATUS[a.status]];
-    if (a.source === 'staff') meta.push(a.guest ? 'programat de personal' : 'online');
-    else meta.push('online');
-    body.append(el('span', null, meta.join(' · ')));
-    if (a.phone) {
-      const tel = el('a', 'link', a.phone);
-      tel.href = `tel:${a.phone.replace(/[^\d+]/g, '')}`;
-      body.append(tel);
-    }
-    if (a.no_shows > 0) body.append(el('small', 'badge-warn', `${a.no_shows} ${a.no_shows === 1 ? 'neprezentare' : 'neprezentări'} în ultimul an`));
-    if (a.note) body.append(el('small', null, a.note));
-    li.append(head, body);
-
-    const actions = el('div', 'row-actions');
-    if (a.status === 'booked') {
-      actions.append(
-        actionBtn('A venit', 'done', a.id, 'btn outline'),
-        actionBtn('Nu a venit', 'no_show', a.id),
-        actionBtn('Mută', 'move', a.id),
-        actionBtn('Anulează', 'cancelled', a.id)
-      );
-    } else {
-      actions.append(actionBtn('Înapoi la programat', 'booked', a.id));
-    }
-    li.append(actions);
-    return li;
+  const updateNow = () => {
+    grid.querySelector('.agenda-now')?.remove();
+    if (day !== todayKey()) return;
+    const { open, close } = schedule();
+    const label = timeOf(new Date());
+    const now = minutes(label);
+    if (now < open || now >= close) return;
+    const line = el('div', 'agenda-now', label);
+    line.style.top = position(now, open) + 'px';
+    grid.append(line);
   };
-
-  const renderBlock = (o) => {
-    const li = el('li', 'agenda-item is-block');
-    li.append(el('div', 'agenda-time', `${timeOf(o.from)}–${timeOf(o.to)}`));
-    const body = el('div', 'agenda-body');
-    body.append(el('b', null, 'Timp blocat'), el('span', null, o.note || 'pauză'));
-    li.append(body);
-    const actions = el('div', 'row-actions');
-    actions.append(actionBtn('Deblochează', 'unblock', o.id));
-    li.append(actions);
-    return li;
+  const placeScroll = () => {
+    if (box.hidden || !scrollOnShow) return;
+    const { open, close } = schedule();
+    const now = minutes(timeOf(new Date()));
+    scroll.scrollTop = day === todayKey() ? Math.max(0, position(Math.min(now, close) - 60, open)) : 0;
+    scrollOnShow = false;
+  };
+  const renderCard = (card, open) => {
+    const name = card.status === 'block' ? 'Timp blocat' : card.client || 'Client';
+    const range = `${time(card.start)}–${time(card.end)}`;
+    const height = position(card.displayEnd, card.displayStart);
+    const node = button('', `agenda-card is-${card.status}`);
+    node.setAttribute('aria-label', [range, name, card.service_name, STATUS[card.status]].filter(Boolean).join(', '));
+    node.dataset.entry = `${card.status === 'block' ? 'block' : 'booking'}-${card.id}`;
+    node.style.top = position(card.displayStart, open) + 'px';
+    node.style.height = height + 'px';
+    node.style.left = (100 * card.lane / card.lanes) + '%';
+    node.style.width = (100 / card.lanes) + '%';
+    const head = el('span', 'agenda-card-head');
+    head.append(el('b', null, name), el('small', null, card.status === 'booked' ? time(card.start) : STATUS[card.status]));
+    node.append(head);
+    if (height >= 52) node.append(el('span', 'agenda-card-meta', [range, card.service_name || card.note].filter(Boolean).join(' · ')));
+    node.addEventListener('click', () => openDetails(card, node));
+    return node;
   };
 
   const render = () => {
+    const { open, close, closed, step } = schedule();
+    const relative = Math.round((keyDate(day) - keyDate(todayKey())) / 86400000);
     $('[data-agenda-title]').textContent = dayTitle(day);
-    $('[data-agenda-today]').disabled = day === todayKey();
-    const cols = data.barbers.map((b) => {
-      const col = el('section', 'agenda-col');
-      col.setAttribute('aria-label', `Agenda lui ${b.name}`);
-      const items = [
-        ...data.appointments.filter((a) => a.barber_id === b.id).map((a) => ({ at: a.at, node: renderAppointment(a) })),
-        ...data.blocks.filter((o) => o.barber_id === b.id).map((o) => ({ at: o.from, node: renderBlock(o) }))
-      ].sort((x, y) => x.at.localeCompare(y.at));
-      const active = data.appointments.filter((a) => a.barber_id === b.id && a.status !== 'cancelled').length;
-      col.append(el('h3', 'agenda-name', `${b.name}${b.me ? ' (tu)' : ''}`), el('p', 'panel-sub', `${active} ${active === 1 ? 'programare' : 'programări'}`));
-      const list = el('ol', 'agenda-list');
-      list.setAttribute('role', 'list');
-      if (items.length) list.append(...items.map((i) => i.node));
-      else list.append(el('li', 'panel-sub', 'Nicio programare.'));
-      col.append(list);
-      return col;
+    $('[data-agenda-relative]').textContent = ({ '-1': 'Ieri', 0: 'Azi', 1: 'Mâine' })[relative] || (relative > 1 ? `În ${relative} zile` : '');
+    $('[data-agenda-today]').disabled = relative === 0;
+    $('[data-agenda-refresh]').disabled = pending;
+    $('[data-agenda-retry]').disabled = pending;
+    $('[data-agenda-closed]').hidden = !closed;
+    scroll.setAttribute('aria-busy', String(pending));
+    const offline = !navigator.onLine;
+    const alert = $('[data-agenda-alert]');
+    alert.hidden = !offline && !failed;
+    alert.dataset.tone = offline ? '' : 'error';
+    $('[data-agenda-error]').textContent = offline
+      ? 'Ești offline' + (loadedAt && loadedDay === day ? ` · agenda de la ${timeOf(loadedAt)}` : '')
+      : 'Nu am putut încărca agenda. Încearcă din nou.';
+
+    const activeChip = document.activeElement?.name === 'agenda-barber';
+    const chipOffset = chips.scrollLeft;
+    chips.querySelectorAll('label').forEach((label) => label.remove());
+    const barbers = [...(data?.barbers || [])].sort((a, b) => Number(b.me) - Number(a.me));
+    for (const b of barbers) {
+      const label = el('label', 'agenda-chip');
+      const input = Object.assign(el('input'), { type: 'radio', name: 'agenda-barber', value: b.id, checked: b.id === barber });
+      label.append(input, el('span', null, b.me ? `Eu · ${b.name}` : b.name));
+      chips.append(label);
+      if (activeChip && input.checked) input.focus({ preventScroll: true });
+    }
+    chips.scrollLeft = chipOffset;
+    chips.hidden = !barbers.length;
+    addButton.disabled = !canEdit();
+
+    const focusEntry = document.activeElement?.dataset.entry;
+    grid.style.height = position(close, open) + 'px';
+    grid.replaceChildren();
+    for (let mark = open; mark <= close; mark += 30) {
+      const full = (mark - open) % 60 === 0;
+      const line = el('div', full ? 'agenda-hour' : 'agenda-half', full ? time(mark) : '');
+      line.style.top = position(mark, open) + 'px';
+      grid.append(line);
+    }
+    const lane = el('div', 'agenda-lane');
+    grid.append(lane);
+    lane.addEventListener('click', (event) => {
+      if (event.target !== lane || !canEdit()) return;
+      const at = slotAt(event.clientY - lane.getBoundingClientRect().top, open, close, step);
+      const slotFlash = el('div', 'agenda-ghost');
+      slotFlash.style.top = position(at, open) + 'px';
+      lane.append(slotFlash);
+      setTimeout(() => slotFlash.remove(), 150);
+      openAdd(at, addButton);
     });
-    $('[data-agenda-cols]').replaceChildren(...cols);
-    $('[data-agenda-closed]').hidden = (data.settings?.open_days || []).includes(keyDate(day).getUTCDay() || 7);
-    fillSelects();
-  };
-
-  const fillSelects = () => {
-    for (const sel of box.ownerDocument.querySelectorAll('[data-agenda-barber]')) {
-      const keep = sel.value;
-      sel.replaceChildren(...data.barbers.map((b) => Object.assign(document.createElement('option'), { value: b.id, textContent: b.name, selected: b.id === keep || (!keep && b.me) })));
+    const cards = layout(currentEntries(), open, close);
+    for (const card of cards) {
+      const node = renderCard(card, open);
+      lane.append(node);
+      if (focusEntry === node.dataset.entry) node.focus({ preventScroll: true });
     }
-    const svc = $('[data-agenda-service]');
-    if (!svc.options.length) {
-      svc.replaceChildren(...services.map((s) => Object.assign(document.createElement('option'), { value: s.code, textContent: `${s.name} · ${s.minutes} min` })));
+    if (focusEntry && !grid.contains(document.activeElement)) {
+      const fallback = addButton.disabled ? $('[data-agenda-next]') : addButton;
+      fallback.focus({ preventScroll: true });
     }
+    if (pending && !cards.length) {
+      const loader = el('div', 'skeleton agenda-state');
+      loader.setAttribute('role', 'status');
+      loader.append(el('span', 'visually-hidden', 'Se încarcă agenda…'), el('div'), el('div'));
+      lane.append(loader);
+    } else if (!cards.length && !failed && !offline) {
+      const empty = el('div', 'agenda-state');
+      const hasBarber = !!barber;
+      empty.append(el('strong', null, hasBarber ? 'Nicio programare' : 'Niciun frizer disponibil'));
+      if (hasBarber) empty.append(el('p', null, 'Atinge o oră liberă ca să adaugi una.'));
+      lane.append(empty);
+    }
+    updateNow();
+    placeScroll();
   };
-
-  // ---------- Load ----------
 
   const load = async (key = day) => {
+    if (!key) return;
+    if (day !== key || !loadedDay) scrollOnShow = true;
     day = key;
     const mine = ++req;
-    const err = $('[data-agenda-error]');
-    err.hidden = true;
-    box.setAttribute('aria-busy', 'true');
+    pending = navigator.onLine;
+    failed = false;
+    render();
+    if (!pending) return;
     try {
-      if (!services.length) services = await Supa.selectPublic('services', 'select=code,name,minutes&active=is.true&order=sort');
-      const d = await Supa.rpc('staff_agenda', { p_date: day });
+      const [next, catalog] = await Promise.all([
+        Supa.rpc('staff_agenda', { p_date: key }),
+        services.length ? services : Supa.selectPublic('services', 'select=code,name,minutes&active=is.true&order=sort')
+      ]);
       if (mine !== req) return;
-      data = d;
-      render();
-    } catch (e) {
-      if (mine === req) showError(err, e);
+      data = next;
+      services = catalog;
+      loadedDay = key;
+      loadedAt = new Date();
+      if (!data.barbers.some((b) => b.id === barber)) barber = (data.barbers.find((b) => b.me) || data.barbers[0])?.id || null;
+    } catch {
+      if (mine === req) failed = true;
     } finally {
-      if (mine === req) box.setAttribute('aria-busy', 'false');
+      if (mine === req) {
+        pending = false;
+        render();
+      }
     }
   };
 
@@ -151,111 +232,283 @@ window.AristoAgenda = (() => {
   $('[data-agenda-next]').addEventListener('click', () => load(addDays(day, 1)));
   $('[data-agenda-today]').addEventListener('click', () => load(todayKey()));
   $('[data-agenda-refresh]').addEventListener('click', () => load());
+  $('[data-agenda-retry]').addEventListener('click', () => load());
+  chips.addEventListener('change', (event) => {
+    barber = event.target.value;
+    render();
+  });
+  window.addEventListener('online', () => load());
+  window.addEventListener('offline', () => {
+    if (!day) return;
+    ++req;
+    if (dialog.open && !saving) dialog.close();
+    pending = false;
+    render();
+  });
+  setInterval(() => { if (!box.hidden && day) updateNow(); }, 60000);
 
-  // ---------- Actions on an appointment ----------
+  const setMode = (mode) => {
+    details.hidden = mode !== 'details';
+    segment.hidden = !mode.startsWith('agenda-');
+    for (const form of forms) form.hidden = form.dataset.form !== mode;
+    for (const control of segment.children) control.setAttribute('aria-pressed', String(control.dataset.addMode === mode));
+    if (mode === 'agenda-book') title.textContent = 'Adaugă programare';
+    if (mode === 'agenda-block') title.textContent = 'Blochează timp';
+  };
+  const showSheet = (node) => {
+    trigger = node;
+    if (!dialog.open) dialog.showModal();
+    title.focus();
+  };
+  const setOptions = (select, list, selectedValue) => {
+    select.replaceChildren(...list.map(({ value, label }) => Object.assign(el('option', null, label), {
+      value, selected: value === selectedValue
+    })));
+  };
+  const picker = (name) => dialog.querySelector(`[data-step="${name}"]`);
+  const setStep = (name, value, { min, max, step } = {}) => {
+    const control = picker(name);
+    Object.assign(control.dataset, { value, min: min ?? '', max: max ?? '', step: step ?? 1 });
+    control.querySelector('output').textContent = name === 'move-day' ? dayTitle(value) : time(value);
+    control.querySelector('[data-delta="-1"]').setAttribute('aria-disabled', String(min != null && value <= min));
+    control.querySelector('[data-delta="1"]').setAttribute('aria-disabled', String(max != null && value >= max));
+  };
+  const stepTime = (name, value, key, end = false) => {
+    const { open, close, step } = schedule(key);
+    const max = end ? close : lastSlot(open, close, step);
+    const snapped = open + Math.round((value - open) / step) * step;
+    setStep(name, Math.min(max, Math.max(open, snapped)), { min: open, max, step });
+  };
+  const stepValue = (name) => picker(name).dataset.value;
+  const fillBarber = (form, selectedBarber) => setOptions(form.elements.barber,
+    data.barbers.map((b) => ({ value: b.id, label: b.name })), selectedBarber);
+  const openAdd = (minute, node) => {
+    if (!canEdit()) return;
+    sheetDay = day;
+    const { step, closed } = schedule();
+    for (const form of forms) {
+      form.reset();
+      fillBarber(form, barber);
+      form.querySelector('[data-sheet-error]').hidden = true;
+    }
+    setOptions(forms[0].elements.service, services.map((s) => ({ value: s.code, label: `${s.name} · ${s.minutes} min` })));
+    stepTime('book-time', minute, sheetDay);
+    stepTime('block-from', minute, sheetDay);
+    stepTime('block-to', minute + step, sheetDay, true);
+    $('[data-block-times]').hidden = false;
+    $('[data-sheet-caption]').textContent = dayTitle(sheetDay);
+    segment.querySelector('[data-add-mode="agenda-book"]').disabled = closed || !services.length;
+    setMode(closed || !services.length ? 'agenda-block' : 'agenda-book');
+    showSheet(node);
+  };
+  addButton.addEventListener('click', () => {
+    const { open, close, step } = schedule();
+    const now = day === todayKey() ? minutes(timeOf(new Date())) : open;
+    const duration = schedule().closed ? step : services[0]?.minutes ?? step;
+    const occupied = currentEntries().filter((entry) => entry.status !== 'cancelled');
+    const free = [];
+    for (let start = open; start + duration <= close; start += step) {
+      if (!occupied.some((entry) => entry.start < start + duration && start < entry.end)) free.push(start);
+    }
+    openAdd(free.find((start) => start >= now) ?? free[0] ?? open, addButton);
+  });
 
-  const moveSheet = $('[data-move-sheet]');
-  $('[data-agenda-cols]').addEventListener('click', async (e) => {
-    const btn = e.target.closest('[data-act]');
-    if (!btn) return;
-    const id = Number(btn.dataset.id);
-    const act = btn.dataset.act;
-    const err = $('[data-agenda-error]');
-    err.hidden = true;
-    if (act === 'move') {
-      moving = data.appointments.find((a) => a.id === id);
-      $('[data-move-details]').textContent = `${moving.client}, ${moving.service_name}, acum la ${moving.time} cu ${moving.barber}.`;
-      $('[data-move-day]').value = day;
-      $('[data-move-time]').value = moving.time;
-      fillSelects();
-      $('[data-move-barber]').value = moving.barber_id;
-      $('[data-move-error]').hidden = true;
-      moveSheet.showModal();
+  const openMove = (entry) => {
+    sheetDay = day;
+    const form = forms.find((f) => f.dataset.form === 'move');
+    fillBarber(form, entry.barber_id);
+    form.querySelector('[data-sheet-error]').hidden = true;
+    setStep('move-day', sheetDay);
+    stepTime('move-time', entry.start, sheetDay);
+    title.textContent = 'Mută programarea';
+    setMode('move');
+    title.focus();
+  };
+
+  const openDetails = (entry, node) => {
+    selected = entry;
+    const block = entry.status === 'block';
+    $('[data-sheet-caption]').textContent = `${block ? 'Timp blocat' : 'Programare'} · ${time(entry.start)}–${time(entry.end)}`;
+    title.textContent = block ? 'Timp blocat' : entry.client || 'Client';
+    details.replaceChildren(el('p', 'sheet-details', block ? entry.note : [entry.service_name, STATUS[entry.status]].join(' · ')));
+    if (entry.phone) {
+      const call = el('a', 'btn outline', 'Sună');
+      call.href = `tel:${entry.phone.replace(/[^\d+]/g, '')}`;
+      details.append(call);
+    }
+    if (entry.no_shows > 0) details.append(el('p', 'badge-warn',
+      `${entry.no_shows} ${entry.no_shows === 1 ? 'neprezentare' : 'neprezentări'} în ultimul an`));
+    const row = el('div', 'agenda-action-row');
+    for (const action of actions(entry)) {
+      const secondary = action === 'move' || action === 'cancelled';
+      const control = button(LABEL[action], secondary ? 'btn outline' : action === 'no_show' ? 'btn text' : 'btn primary block');
+      control.disabled = !canEdit();
+      control.addEventListener('click', () => act(action, control));
+      if (secondary) {
+        row.append(control);
+        if (!row.isConnected) details.append(row);
+      } else details.append(control);
+    }
+    const error = el('p', 'notice');
+    error.dataset.tone = 'error';
+    error.setAttribute('role', 'alert');
+    error.hidden = true;
+    details.append(error);
+    setMode('details');
+    showSheet(node);
+  };
+
+  const clearToast = () => {
+    clearTimeout(toastTimer);
+    toast.hidden = true;
+    undo = null;
+  };
+  const showToast = (action, entry) => {
+    clearToast();
+    const message = {
+      cancelled: 'Programarea a fost anulată.',
+      no_show: 'Programarea a fost marcată ca neprezentare.',
+      unblock: 'Timpul a fost deblocat.'
+    }[action];
+    if (!message) return;
+    toast.querySelector('[role="status"]').textContent = message;
+    undo = action === 'unblock'
+      ? ['staff_block', { p_barber: entry.barber_id, p_from: entry.from, p_to: entry.to, p_note: entry.note || null }]
+      : ['staff_set_status', { p_id: entry.id, p_status: 'booked' }];
+    undoButton.hidden = false;
+    toast.hidden = false;
+    toastTimer = setTimeout(clearToast, 6000);
+  };
+  undoButton.addEventListener('click', async () => {
+    if (!undo || !navigator.onLine || saving) return;
+    clearTimeout(toastTimer);
+    busy(undoButton, true);
+    try {
+      await Supa.rpc(...undo);
+      clearToast();
+      await load();
+    } catch (error) {
+      showError(toast.querySelector('[role="status"]'), error);
+      toastTimer = setTimeout(clearToast, 6000);
+    } finally {
+      busy(undoButton, false);
+    }
+  });
+
+  // One write at a time per sheet. Keep the form and its values on an RPC error.
+  const save = async (control, errorNode, run, after) => {
+    if (saving || !canEdit()) return;
+    saving = true;
+    errorNode.hidden = true;
+    busy(control, true);
+    try {
+      await run();
+      dialog.close();
+      after?.();
+      await load();
+    } catch (error) {
+      showError(errorNode, error);
+    } finally {
+      saving = false;
+      busy(control, false);
+    }
+  };
+  const act = (action, control) => {
+    if (saving || !canEdit()) return;
+    const entry = selected;
+    const run = () => runAction(action, entry, {
+      rpc: (...args) => Supa.rpc(...args),
+      move: openMove,
+      scan: (appointment) => {
+        dialog.close();
+        box.dispatchEvent(new CustomEvent('agenda-scan', { detail: appointment }));
+      }
+    });
+    if (action === 'scan' || action === 'move') run();
+    else save(control, details.querySelector('[role="alert"]'), run, () => showToast(action, entry));
+  };
+
+  dialog.addEventListener('click', (event) => {
+    if (saving) return;
+    const control = event.target.closest('button');
+    if (control?.dataset.addMode) {
+      const old = forms.find((f) => !f.hidden);
+      const next = forms.find((f) => f.dataset.form === control.dataset.addMode);
+      next.elements.barber.value = old.elements.barber.value;
+      setMode(control.dataset.addMode);
+    }
+    if (control?.dataset.delta) {
+      if (control.getAttribute('aria-disabled') === 'true') return;
+      const stepper = control.closest('[data-step]');
+      const { step, value, min, max } = stepper.dataset;
+      const delta = Number(control.dataset.delta);
+      if (stepper.dataset.step === 'move-day') {
+        const newDay = addDays(value, delta);
+        setStep('move-day', newDay);
+        stepTime('move-time', Number(stepValue('move-time')), newDay);
+      } else {
+        const next = Math.min(Number(max), Math.max(Number(min), Number(value) + delta * Number(step)));
+        setStep(stepper.dataset.step, next, { min: Number(min), max: Number(max), step: Number(step) });
+      }
+    }
+    if (control?.matches('[data-sheet-close]')) dialog.close();
+    if (event.target !== dialog) return;
+    const rect = dialog.getBoundingClientRect();
+    if (event.clientY < rect.top || event.clientY > rect.bottom || event.clientX < rect.left || event.clientX > rect.right) dialog.close();
+  });
+  let swipeStart = null;
+  dialog.querySelector('.sheet-grab').addEventListener('pointerdown', (event) => {
+    swipeStart = event.clientY;
+    event.target.setPointerCapture(event.pointerId);
+  });
+  dialog.querySelector('.sheet-grab').addEventListener('pointerup', (event) => {
+    if (!saving && swipeStart != null && event.clientY - swipeStart > 45) dialog.close();
+    swipeStart = null;
+  });
+  dialog.addEventListener('cancel', (event) => { if (saving) event.preventDefault(); });
+  dialog.addEventListener('close', () => {
+    if (box.hidden || !trigger) return;
+    const replacement = [...grid.querySelectorAll('[data-entry]')].find((node) => node.dataset.entry === trigger.dataset.entry);
+    const target = trigger.isConnected ? trigger : replacement || $('[data-agenda-next]');
+    target.focus({ preventScroll: true });
+  });
+  forms[1].elements.whole.addEventListener('change', (event) => { $('[data-block-times]').hidden = event.target.checked; });
+  for (const form of forms) form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const fields = form.elements;
+    const mode = form.dataset.form;
+    const start = mode === 'agenda-book' ? atLocal(sheetDay, time(Number(stepValue('book-time'))))
+      : mode === 'move' ? atLocal(stepValue('move-day'), time(Number(stepValue('move-time'))))
+        : atLocal(sheetDay, fields.whole.checked ? '00:00' : time(Number(stepValue('block-from'))));
+    const end = mode === 'agenda-block'
+      ? (fields.whole.checked ? atLocal(addDays(sheetDay, 1), '00:00') : atLocal(sheetDay, time(Number(stepValue('block-to')))))
+      : undefined;
+    const error = form.querySelector('[data-sheet-error]');
+    if (end && Date.parse(end) <= Date.parse(start)) {
+      showError(error, 'Sfârșitul trebuie să fie după început.');
       return;
     }
-    busy(btn, true);
-    try {
-      if (act === 'unblock') await Supa.rpc('staff_unblock', { p_id: id });
-      else await Supa.rpc('staff_set_status', { p_id: id, p_status: act });
-      await load();
-    } catch (ex) {
-      showError(err, ex);
-    } finally {
-      busy(btn, false);
+    const args = formRequest(mode, {
+      id: selected?.id, barber: fields.barber.value, service: fields.service?.value,
+      start, end, guest: fields.guest?.value.trim(), note: fields.note?.value
+    });
+    save(event.submitter || form.querySelector('[type="submit"]'), error, () => Supa.rpc(...args));
+  });
+
+  return {
+    show: () => { if (day) { updateNow(); placeScroll(); } },
+    start: () => { barber = null; return load(todayKey()); },
+    stop: () => {
+      ++req;
+      day = loadedDay = loadedAt = data = barber = selected = null;
+      pending = failed = false;
+      if (dialog.open) dialog.close();
+      clearToast();
+      trigger = null;
+      details.replaceChildren();
+      title.textContent = '';
+      for (const form of forms) form.reset();
+      grid.replaceChildren();
     }
-  });
-
-  $('[data-form="move"]').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const btn = e.submitter || e.target.querySelector('[type="submit"]');
-    busy(btn, true);
-    try {
-      await Supa.rpc('staff_move', {
-        p_id: moving.id,
-        p_start: atLocal($('[data-move-day]').value, $('[data-move-time]').value),
-        p_barber: $('[data-move-barber]').value || null
-      });
-      moveSheet.close();
-      await load();
-    } catch (ex) {
-      showError($('[data-move-error]'), ex);
-    } finally {
-      busy(btn, false);
-    }
-  });
-
-  // ---------- New booking by name, blocked time ----------
-
-  $('[data-form="agenda-book"]').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const f = e.target;
-    const err = $('[data-agenda-book-error]');
-    const btn = f.querySelector('[type="submit"]');
-    err.hidden = true;
-    busy(btn, true);
-    try {
-      await Supa.rpc('staff_book', {
-        p_barber: f.barber.value || null,
-        p_service: f.service.value,
-        p_start: atLocal(day, f.time.value),
-        p_guest_name: f.guest.value,
-        p_note: f.note.value || null
-      });
-      f.guest.value = '';
-      f.note.value = '';
-      showError(err, 'Programarea a fost adăugată.', 'ok');
-      await load();
-    } catch (ex) {
-      showError(err, ex);
-    } finally {
-      busy(btn, false);
-    }
-  });
-
-  $('[data-form="agenda-block"]').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const f = e.target;
-    const err = $('[data-agenda-block-error]');
-    const btn = f.querySelector('[type="submit"]');
-    err.hidden = true;
-    busy(btn, true);
-    try {
-      const to = f.whole.checked ? atLocal(addDays(day, 1), '00:00') : atLocal(day, f.to.value);
-      const from = f.whole.checked ? atLocal(day, '00:00') : atLocal(day, f.from.value);
-      await Supa.rpc('staff_block', { p_barber: f.barber.value || null, p_from: from, p_to: to, p_note: f.note.value || null });
-      f.note.value = '';
-      showError(err, 'Timpul a fost blocat.', 'ok');
-      await load();
-    } catch (ex) {
-      showError(err, ex);
-    } finally {
-      busy(btn, false);
-    }
-  });
-  $('[data-form="agenda-block"]').whole.addEventListener('change', (e) => {
-    const f = e.target.form;
-    f.from.disabled = f.to.disabled = e.target.checked;
-  });
-
-  return { start: () => load(todayKey()) };
+  };
 })();

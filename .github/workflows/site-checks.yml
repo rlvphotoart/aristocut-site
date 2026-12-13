@@ -24,7 +24,7 @@ jobs:
       - name: dist/sw.js matches the files in dist/
         run: node scripts/build-sw.mjs --check
       - name: Mobile booking and staff loyalty flow
-        run: node --test tests/mobile_loyalty_test.mjs
+        run: node --test tests/mobile_loyalty_test.mjs tests/staff_timeline_test.mjs
       - name: booking-mail Edge Function sends and reports correctly (fake Supabase and Brevo)
         run: node tests/booking_mail_fn_test.mjs
 
