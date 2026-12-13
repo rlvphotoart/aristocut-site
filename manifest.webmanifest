@@ -15,7 +15,7 @@
     { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Programează-te", "url": "https://l.fresha.com/3wyk6qhjb" },
+    { "name": "Programează-te", "url": "./programare.html" },
     { "name": "Contul meu", "url": "./cont.html" },
     { "name": "Vezi traseul", "url": "./#locatie" }
   ]

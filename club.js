@@ -2,7 +2,6 @@
 // The rules themselves (points, levels, bonuses) live in Postgres; this file only describes them.
 window.Club = (() => {
   const TZ = 'Europe/Bucharest';
-  const FRESHA = 'https://l.fresha.com/3wyk6qhjb';
   const BOOKING = 'https://rlvphotoart.github.io/aristocut-site/programare.html';
   const DAY = 86400000;
 
@@ -138,7 +137,7 @@ window.Club = (() => {
   const cachedSummary = () => { try { return JSON.parse(localStorage.getItem(CACHE))?.s || null; } catch { return null; } };
 
   return {
-    FRESHA, SERVICE, LEVEL, BONUS, MONTHS,
+    SERVICE, LEVEL, BONUS, MONTHS,
     date, longDate, fullDate, weeksAgo, weeks, daysSince, isDue, nextDue, rebook, bonusLine,
     icsFile, googleCalendarUrl, saveSummary, cachedSummary
   };

@@ -85,7 +85,7 @@
       ? `Punctele sunt valabile până la ${fmtDate(s.expires_at)}. Fiecare vizită le prelungește cu 12 luni.`
       : 'Punctele sunt valabile 12 luni după ultima vizită.';
 
-    // Rebook in one tap: same service, same barber (Fresha has one link for the whole shop)
+    // Rebook in one tap: same service, same barber
     const r = Club.rebook(s);
     const btn = $('[data-rebook]');
     const hint = $('[data-rebook-hint]');
