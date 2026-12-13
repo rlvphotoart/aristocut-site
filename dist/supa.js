@@ -115,6 +115,17 @@ window.Supa = (() => {
       location.href = `${base}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(returnTo)}`;
     },
     signOut: async () => {
+      try {
+        const registration = await navigator.serviceWorker?.getRegistration();
+        const subscription = await registration?.pushManager?.getSubscription();
+        if (subscription) {
+          const query = new URLSearchParams({ endpoint: 'eq.' + subscription.endpoint });
+          await Promise.allSettled([
+            subscription.unsubscribe(),
+            authed((token) => request(`/rest/v1/push_subscriptions?${query}`, { method: 'DELETE', token }))
+          ]);
+        }
+      } catch { /* push may be unavailable; still clear the session */ }
       const s = read();
       write(null);
       if (s) await request('/auth/v1/logout', { method: 'POST', token: s.access_token }).catch(() => {});

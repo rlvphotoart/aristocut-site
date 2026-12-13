@@ -63,7 +63,7 @@ function pushTarget(data) {
 }
 
 function pushCopy(type, target) {
-  if (type === 'next_haircut') return ['E vremea unui tuns?', 'Au trecut 4 săptămâni. Programează-te.'];
+  if (type === 'next_haircut') return ['E vremea unui tuns?', 'Alege o oră pentru următorul tuns.'];
   if (type === 'test') return ['Notificare de probă', 'Notificările Aristocut sunt active.'];
   const date = target.searchParams.get('zi') || '';
   const time = target.searchParams.get('ora') || '';
