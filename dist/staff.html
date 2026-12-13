@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#151c17">
   <meta name="color-scheme" content="dark">
   <title>Recepție · Aristocut</title>
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/instrument-serif.ttf" as="font" type="font/ttf" crossorigin>
@@ -17,13 +18,16 @@
   <script src="ui.js?v=20261211c" defer></script>
   <script src="club.js?v=20261211c" defer></script>
   <script src="staff-agenda.js?v=20261211c" defer></script>
+  <script src="staff-qr.js" defer></script>
   <script src="staff.js?v=20261211c" defer></script>
+  <script src="sw-update.js" defer></script>
 </head>
 <body class="subpage staff">
   <a class="skip" href="#continut">Sari la conținut</a>
 
   <header class="topbar">
     <div class="wrap topbar-inner">
+      <a class="btn text" href="./">‹ Acasă</a>
       <a class="wordmark" href="./" aria-label="Aristocut Barbershop, pagina principală">
         aristocut <span>recepție</span>
       </a>
@@ -107,7 +111,7 @@
       <p class="notice mt-16" data-mailbox hidden></p>
 
       <div class="acct-grid">
-        <div class="panel span-5" aria-labelledby="scan-title">
+        <div class="panel span-5" aria-labelledby="scan-title" data-scan-panel>
           <h2 id="scan-title">Codul clientului</h2>
           <div class="scanner" data-scanner>
             <video data-video playsinline muted></video>
@@ -142,11 +146,6 @@
             </div>
             <p class="notice" data-today hidden>Vizita plătită de azi e deja confirmată. Poți folosi doar o recompensă.</p>
             <p class="notice" data-tone="ok" data-bday-note hidden>E luna în care își serbează ziua. Urează-i „La mulți ani”.</p>
-            <div class="last-style" data-last-style hidden>
-              <p class="eyebrow" data-last-style-meta>Data trecută</p>
-              <p class="style-note" data-last-style-note></p>
-              <div class="style-photos" data-last-style-photos></div>
-            </div>
             <fieldset class="barbers" data-barbers hidden>
               <legend class="field-legend">Tuns de</legend>
             </fieldset>
@@ -167,22 +166,6 @@
             <h2 id="result-title" data-result-title></h2>
             <p class="panel-sub" data-result-sub></p>
             <p class="balance"><span class="balance-num" data-result-balance>0</span><span class="balance-unit">puncte în cont</span></p>
-
-            <form class="stack style-form" data-form="style" novalidate>
-              <p class="eyebrow">Fișa de stil</p>
-              <div class="field">
-                <label for="style-note">Ce i-ai făcut</label>
-                <textarea class="input" id="style-note" name="note" maxlength="600" placeholder="2 pe laterale, 3 cm sus, barbă conturată" aria-describedby="style-note-hint"></textarea>
-                <p class="hint" id="style-note-hint">Clientul vede nota în Contul meu și o vede și colegul data viitoare. Scrie doar despre tunsoare.</p>
-              </div>
-              <div class="stack" data-photo-area hidden>
-                <div class="photo-slots" data-photo-slots></div>
-                <label class="check small"><input type="checkbox" name="pick"><span>Poza e bună pentru galeria de pe site. Apare doar dacă și clientul e de acord.</span></label>
-              </div>
-              <p class="notice" data-photo-off hidden>Clientul n-a permis poze în fișă. Le poate activa din Contul meu.</p>
-              <p class="notice" data-style-msg hidden></p>
-              <button class="btn secondary" type="submit">Salvează fișa</button>
-            </form>
 
             <div class="row-actions">
               <button class="btn outline" type="button" data-next>Clientul următor</button>
@@ -238,7 +221,7 @@
             <button class="btn outline" type="submit">Blochează</button>
           </form>
         </div>
-        <p class="hint">Clienții văd online doar orele libere. Programările făcute în Fresha nu apar aici: cât timp merg amândouă, blochează în agendă orele luate din Fresha.</p>
+        <p class="hint">Clienții văd online doar orele libere.</p>
       </section>
 
       <section class="panel month mt-32" data-month aria-labelledby="month-title" aria-busy="true">
@@ -263,7 +246,7 @@
           <p class="panel-sub" data-month-empty hidden>Nicio vizită confirmată în luna aceasta.</p>
         </div>
         <p class="notice" data-tone="error" data-month-error hidden></p>
-        <p class="hint">Vizitele confirmate aici, la Recepție. Programările din Fresha fără scanare nu apar.</p>
+        <p class="hint">Vizitele confirmate aici, la Recepție.</p>
       </section>
     </section>
   </main>

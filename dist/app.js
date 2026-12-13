@@ -1,10 +1,6 @@
 // Aristocut web app — same behaviour as the iPhone app (Atelier).
 (() => {
-  const FRESHA = 'https://l.fresha.com/3wyk6qhjb';
-  // config.js ownBooking: booking buttons open programare.html (own bookings) instead of Fresha.
-  const OWN = window.ARISTOCUT_CONFIG?.ownBooking === true;
-  const BOOK = OWN ? 'programare.html' : FRESHA;
-  if (OWN) for (const a of document.querySelectorAll(`a[href="${FRESHA}"]`)) a.href = BOOK;
+  const BOOK = 'programare.html';
   const TZ = 'Europe/Bucharest';
   const OPEN = 11 * 60;
   const CLOSE = 20 * 60;
@@ -80,56 +76,13 @@
   renderStatus();
   setInterval(renderStatus, 60 * 1000);
 
-  // ---------- Booking sheet ----------
-
-  const sheet = document.querySelector('.sheet');
-  const el = (sel) => sheet.querySelector(sel);
-  let opener = null;
-
-  const openSheet = ({ eyebrow, title, chips = [], details = '', step2, step3, own }, from) => {
-    if (OWN) { window.location.href = own || BOOK; return; }
-    el('[data-sheet-eyebrow]').textContent = eyebrow;
-    el('#sheet-title').textContent = title;
-    el('[data-sheet-chips]').replaceChildren(...chips.map((text) => Object.assign(document.createElement('span'), { textContent: text })));
-    el('[data-sheet-details]').textContent = details;
-    el('[data-sheet-step2]').textContent = step2;
-    el('[data-sheet-step3]').textContent = step3;
-    el('[data-sheet-continue]').href = FRESHA;
-    opener = from;
-    if (typeof sheet.showModal === 'function') sheet.showModal();
-    else window.location.href = FRESHA;
-  };
-  sheet.addEventListener('close', () => opener?.focus());
-  el('[data-sheet-continue]').addEventListener('click', () => sheet.close());
-  sheet.addEventListener('click', (event) => { if (event.target === sheet) sheet.close(); });
-
+  // ---------- Booking links ----------
+  const bookingFor = (service) => BOOK + '?serviciu=' + encodeURIComponent(service);
   for (const row of document.querySelectorAll('[data-service]')) {
-    row.setAttribute('aria-haspopup', 'dialog');
-    row.addEventListener('click', () => {
-      const { service, minutes, price, details } = row.dataset;
-      openSheet({
-        eyebrow: 'Serviciu',
-        title: service,
-        chips: [`${minutes} min`, `${price} lei`],
-        details,
-        step2: `În Fresha, alege „${service}”.`,
-        step3: 'Alege frizerul și ora, apoi confirmă acolo.',
-        own: `programare.html?serviciu=${encodeURIComponent(service.toLowerCase())}`
-      }, row);
-    });
+    row.addEventListener('click', () => { window.location.href = bookingFor(row.dataset.service.toLowerCase()); });
   }
-
-  const openBarber = (name, from) => openSheet({
-    eyebrow: 'Frizer',
-    title: name,
-    details: 'Linkul Fresha este comun pentru tot salonul. Iată ce alegi acolo:',
-    step2: 'În Fresha, alege serviciul dorit.',
-    step3: `La frizer, alege-l pe ${name}, apoi ora și confirmă.`
-  }, from);
-
-  for (const btn of document.querySelectorAll('[data-book-barber]')) {
-    btn.setAttribute('aria-haspopup', 'dialog');
-    btn.addEventListener('click', () => openBarber(btn.dataset.bookBarber, btn));
+  for (const button of document.querySelectorAll('[data-book-barber]')) {
+    button.addEventListener('click', () => { window.location.href = BOOK; });
   }
 
   // ---------- Favourite barbers (kept on this device) ----------
@@ -160,52 +113,26 @@
     const initial = favAction.querySelector('[data-favourite-initial]');
     const again = rebook();
     if (again) {
-      favAction.href = BOOK;
+      favAction.href = bookingFor(summary.last_visit.service);
       favAction.querySelector('[data-favourite-title]').textContent = `Din nou: ${again.title}`;
       const last = summary.last_visit.at;
       favAction.querySelector('[data-favourite-sub]').textContent = Club.isDue(summary)
         ? `E timpul pentru tuns · ultima dată ${Club.weeksAgo(last)}`
         : `Ultima dată pe ${Club.date(last)}`;
       initial.textContent = (again.barber || again.service)[0];
-      favAction.dataset.barber = again.barber || '';
-      favAction.dataset.rebook = 'true';
     } else if (first) {
-      delete favAction.dataset.rebook;
       favAction.href = BOOK;
       favAction.querySelector('[data-favourite-title]').textContent = `Cu frizerul meu · ${first}`;
-      favAction.querySelector('[data-favourite-sub]').textContent = OWN ? `Alege-l pe ${first} la programare.` : `În Fresha, alege-l pe ${first}.`;
+      favAction.querySelector('[data-favourite-sub]').textContent = `Alege-l pe ${first} la programare.`;
       initial.textContent = first[0];
-      favAction.dataset.barber = first;
     } else {
       favAction.href = '#echipa';
       favAction.querySelector('[data-favourite-title]').textContent = 'Cu frizerul meu';
       favAction.querySelector('[data-favourite-sub]').textContent = 'Alege-ți frizerul preferat din Echipa.';
       initial.innerHTML = '<svg class="ico heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>';
-      delete favAction.dataset.barber;
-      delete favAction.dataset.rebook;
     }
   };
 
-  favAction.addEventListener('click', (event) => {
-    if (favAction.dataset.rebook) {
-      const again = rebook();
-      if (!again) return;
-      event.preventDefault();
-      openSheet({
-        eyebrow: 'Din nou',
-        title: again.title,
-        details: 'Linkul Fresha este comun pentru tot salonul. Iată ce alegi acolo:',
-        step2: again.steps[0],
-        step3: again.steps[1],
-        own: `programare.html?serviciu=${encodeURIComponent(summary?.last_visit?.service || '')}`
-      }, favAction);
-      return;
-    }
-    const name = favAction.dataset.barber;
-    if (!name) return; // scrolls to Echipa
-    event.preventDefault();
-    openBarber(name, favAction);
-  });
   document.addEventListener('aristocut:summary', (event) => { summary = event.detail; renderFavs(); });
 
   for (const card of document.querySelectorAll('.barber')) {
@@ -253,10 +180,6 @@
     deferredPrompt = null;
     installBtn.hidden = true;
   });
-
-  if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-  }
 
   // ---------- Tab bar highlight ----------
 
