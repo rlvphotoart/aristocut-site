@@ -686,7 +686,8 @@ textarea.input { min-height: 104px; padding: 14px 16px; resize: vertical; line-h
 .agenda-card.is-done small { color: var(--sage); }
 .agenda-card.is-no_show, .agenda-card.is-cancelled { border-left-color: var(--clay); }
 .agenda-card.is-no_show small, .agenda-card.is-cancelled small { color: var(--clay); }
-.agenda-card.is-cancelled { opacity: .45; }
+/* Dimmed without opacity so text keeps 4.5:1 contrast (audit A1). */
+.agenda-card.is-cancelled { background: transparent; border-style: dashed; }
 .agenda-card.is-cancelled b { text-decoration: line-through; }
 .agenda-card.is-block { border-left-color: var(--quiet); background: repeating-linear-gradient(128deg, var(--olive) 0 5px, var(--surface) 5px 10px); }
 .agenda-card.is-block small { color: var(--muted); }

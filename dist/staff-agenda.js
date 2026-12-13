@@ -56,6 +56,7 @@ window.AristoAgenda = (() => {
   let sheetDay = null;
   let undo = null;
   let toastTimer;
+  const TOAST_MS = 10000;
   const STATUS = { booked: 'Programat', done: 'A venit', no_show: 'Nu a venit', cancelled: 'Anulat', block: 'Blocat' };
   const LABEL = {
     scan: 'Confirmă vizita · scanează QR', move: 'Mută', cancelled: 'Anulează',
@@ -371,14 +372,28 @@ window.AristoAgenda = (() => {
       unblock: 'Timpul a fost deblocat.'
     }[action];
     if (!message) return;
-    toast.querySelector('[role="status"]').textContent = message;
     undo = action === 'unblock'
       ? ['staff_block', { p_barber: entry.barber_id, p_from: entry.from, p_to: entry.to, p_note: entry.note || null }]
       : ['staff_set_status', { p_id: entry.id, p_status: 'booked' }];
     undoButton.hidden = false;
     toast.hidden = false;
-    toastTimer = setTimeout(clearToast, 6000);
+    // Fill the live region only after it is visible, so screen readers announce it (audit A3).
+    const status = toast.querySelector('[role="status"]');
+    status.textContent = '';
+    setTimeout(() => { status.textContent = message; }, 50);
+    toastTimer = setTimeout(clearToast, TOAST_MS);
   };
+  // Keep the undo toast open while it has focus or the pointer is on it (audit A3).
+  const pauseToast = () => clearTimeout(toastTimer);
+  const resumeToast = () => {
+    if (toast.hidden || toast.contains(document.activeElement)) return;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(clearToast, TOAST_MS);
+  };
+  toast.addEventListener('focusin', pauseToast);
+  toast.addEventListener('pointerenter', pauseToast);
+  toast.addEventListener('focusout', () => setTimeout(resumeToast, 0));
+  toast.addEventListener('pointerleave', resumeToast);
   undoButton.addEventListener('click', async () => {
     if (!undo || !navigator.onLine || saving) return;
     clearTimeout(toastTimer);
@@ -389,7 +404,7 @@ window.AristoAgenda = (() => {
       await load();
     } catch (error) {
       showError(toast.querySelector('[role="status"]'), error);
-      toastTimer = setTimeout(clearToast, 6000);
+      toastTimer = setTimeout(clearToast, TOAST_MS);
     } finally {
       busy(undoButton, false);
     }
