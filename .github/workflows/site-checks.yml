@@ -25,6 +25,10 @@ jobs:
         run: node scripts/build-sw.mjs --check
       - name: Mobile booking and staff loyalty flow
         run: node --test tests/mobile_loyalty_test.mjs tests/staff_timeline_test.mjs
+      - name: Recepție agenda forms submit the selected values
+        run: |
+          npm ci --prefix tests --ignore-scripts
+          node --test tests/staff_agenda_dom_test.mjs
       - name: booking-mail Edge Function sends and reports correctly (fake Supabase and Brevo)
         run: node tests/booking_mail_fn_test.mjs
 

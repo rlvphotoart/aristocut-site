@@ -268,7 +268,7 @@ window.AristoAgenda = (() => {
   const picker = (name) => dialog.querySelector(`[data-step="${name}"]`);
   const setStep = (name, value, { min, max, step } = {}) => {
     const control = picker(name);
-    Object.assign(control.dataset, { value, min: min ?? '', max: max ?? '', step: step ?? 1 });
+    Object.assign(control.dataset, { value, min: min ?? '', max: max ?? '', increment: step ?? 1 });
     control.querySelector('output').textContent = name === 'move-day' ? dayTitle(value) : time(value);
     control.querySelector('[data-delta="-1"]').setAttribute('aria-disabled', String(min != null && value <= min));
     control.querySelector('[data-delta="1"]').setAttribute('aria-disabled', String(max != null && value >= max));
@@ -440,15 +440,15 @@ window.AristoAgenda = (() => {
     if (control?.dataset.delta) {
       if (control.getAttribute('aria-disabled') === 'true') return;
       const stepper = control.closest('[data-step]');
-      const { step, value, min, max } = stepper.dataset;
+      const { increment, value, min, max } = stepper.dataset;
       const delta = Number(control.dataset.delta);
       if (stepper.dataset.step === 'move-day') {
         const newDay = addDays(value, delta);
         setStep('move-day', newDay);
         stepTime('move-time', Number(stepValue('move-time')), newDay);
       } else {
-        const next = Math.min(Number(max), Math.max(Number(min), Number(value) + delta * Number(step)));
-        setStep(stepper.dataset.step, next, { min: Number(min), max: Number(max), step: Number(step) });
+        const next = Math.min(Number(max), Math.max(Number(min), Number(value) + delta * Number(increment)));
+        setStep(stepper.dataset.step, next, { min: Number(min), max: Number(max), step: Number(increment) });
       }
     }
     if (control?.matches('[data-sheet-close]')) dialog.close();
