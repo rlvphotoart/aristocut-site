@@ -39,3 +39,19 @@ test('Fresha appears only in the historical privacy notice', () => {
   }
   assert.match(asset('confidentialitate.html'), /https:\/\/www\.fresha\.com\/legal\/privacy/);
 });
+
+test('only the scanner requests the fallback decoder, outside the install precache', async () => {
+  assert.doesNotMatch(asset('sw.js'), /vendor\/jsQR/);
+  assert.doesNotMatch(asset('staff.html'), /vendor\/jsQR/);
+
+  const window = {};
+  const requests = [];
+  const document = {
+    createElement: () => ({}),
+    head: { append(script) { requests.push(script.src); window.jsQR = () => {}; script.onload(); } }
+  };
+  runInNewContext(asset('staff-qr.js'), { window, document });
+  assert.deepEqual(requests, []);
+  assert.equal((await window.StaffQR.chooseDecoder(undefined)).kind, 'jsqr');
+  assert.deepEqual(requests, ['vendor/jsQR.js']);
+});

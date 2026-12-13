@@ -38,6 +38,8 @@ for f in supabase/migrations/*.sql; do
   run -f "$f"
 done
 
+run -f tests/staff_loyalty_privacy.sql >/dev/null
+
 # Two barbers (Daniel, Bogdan), two clients with consent, one without.
 run <<'SQL'
 insert into auth.users (id, email, raw_user_meta_data) values
