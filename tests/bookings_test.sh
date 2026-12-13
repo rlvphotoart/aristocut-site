@@ -177,6 +177,23 @@ check "agenda shows the block"                     "dentist" "$(as authenticated
 as authenticated $BOGDAN "select public.staff_unblock($OFF)" >/dev/null
 check "unblocking frees the time again"            "1" "$(as anon "" "select public.available_slots('$DAY', 'basic', '$BOGDAN')" | jq -r '[.slots[] | select(.time == "15:00")] | length')"
 
+# Same-day loyalty suggestions are scoped to the validated code's client.
+run <<SQL
+insert into public.visit_codes (code, client_id, expires_at) values
+  ('A1B2C3', '$ANA', now() + interval '10 minutes'),
+  ('D4E5F6', '$MIHAI', now() + interval '10 minutes');
+insert into public.appointments (client_id, barber_id, service_code, starts_at, ends_at, status, source)
+select client_id::uuid, '$DANIEL', service_code, t, t + interval '30 minutes', status, 'online'
+from (values ('$ANA', 'premium', 'done', 12), ('$MIHAI', 'ultimate', 'cancelled', 13))
+     as f(client_id, service_code, status, h)
+cross join lateral (select (((now() at time zone 'Europe/Bucharest')::date + make_interval(hours => h))
+                            at time zone 'Europe/Bucharest') as t) x;
+SQL
+check "staff lookup suggests own same-day service after agenda check-in" "premium" "$(as authenticated $DANIEL "select public.staff_lookup('A1B2C3')->>'booked_service'")"
+check "cancelled and future bookings leave the service unselected" "" "$(as authenticated $DANIEL "select public.staff_lookup('D4E5F6')->>'booked_service'")"
+check "clients cannot use the staff lookup" "yes" "$(has not_staff "$(err authenticated $MIHAI "select public.staff_lookup('A1B2C3')")")"
+check "looking up a service does not consume the loyalty code" "premium" "$(as authenticated $BOGDAN "select public.staff_lookup('A1B2C3')->>'booked_service'")"
+
 # ── Data protection ────────────────────────────────────────────────
 check "clients cannot read appointments directly"  "yes" "$(has 'permission denied' "$(err authenticated $ANA "select count(*) from public.appointments")")"
 pub=$(as anon "" "select public.available_slots('$DAY', 'basic')")

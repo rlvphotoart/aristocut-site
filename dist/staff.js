@@ -153,7 +153,9 @@
     const services = $('[data-services]');
     services.querySelectorAll('.choice').forEach((n) => n.remove());
     for (const s of data.services) {
-      services.append(choice('service', s.code, s.name, `${s.price} lei · +${s.price + total} p`, data.visited_today));
+      const option = choice('service', s.code, s.name, `${s.price} lei · +${s.price + total} p`, data.visited_today);
+      option.firstChild.checked = !data.visited_today && s.code === data.booked_service;
+      services.append(option);
     }
     const line = $('[data-bonus-line]');
     line.hidden = !total || data.visited_today;
