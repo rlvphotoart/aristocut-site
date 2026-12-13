@@ -23,6 +23,12 @@
   const hideFor = (key, days) => set(key, Date.now() + days * 86400000);
   const supported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   const ios = typeof navigator.standalone === 'boolean' || /iPad|iPhone|iPod/.test(navigator.userAgent);
+  const firstOpenKey = 'firstOpen';
+  const canInstallOnIOS = () => {
+    const version = navigator.userAgent.match(/OS (\d+)_(\d+)/);
+    const modern = !version || Number(version[1]) > 16 || (Number(version[1]) === 16 && Number(version[2]) >= 4);
+    return ios && modern && navigator.standalone === false;
+  };
   let current = 0;
   const endpointQuery = (endpoint) => new URLSearchParams({ endpoint: 'eq.' + endpoint }).toString();
   const deviceQuery = (id) => 'id=eq.' + id;
@@ -38,9 +44,7 @@
   };
 
   function showUnsupported(container) {
-    const version = navigator.userAgent.match(/OS (\d+)_(\d+)/);
-    const modern = !version || Number(version[1]) > 16 || (Number(version[1]) === 16 && Number(version[2]) >= 4);
-    if (ios && modern && navigator.standalone === false) {
+    if (canInstallOnIOS()) {
       guide(container, 'Pe iPhone, notificările merg doar după ce adaugi Aristocut pe ecranul principal.',
         ['Apasă Partajează.', 'Alege Adaugă pe ecranul principal.', 'Deschide Aristocut de pe ecranul principal și activează din Contul meu.'],
         'Ai nevoie de iOS 16.4 sau mai nou. Emailurile despre programare merg oricum.');
@@ -50,10 +54,61 @@
     }
   }
 
+  function showSheet(target, title, install, activate) {
+    const key = install ? 'installGuide' : firstOpenKey;
+    const state = get(key);
+    if (state && (state === 'done' || Number(state) > Date.now())) return;
+
+    const sheet = make('dialog', '', 'sheet push-sheet');
+    if (typeof sheet.showModal !== 'function') return;
+    const heading = make('h2', install ? 'Adaugă pe ecranul principal' : 'Notificări');
+    heading.id = 'push-sheet-title';
+    sheet.setAttribute('aria-labelledby', heading.id);
+    const details = make('div', '', 'sheet-details');
+    const actions = make('div', '', 'sheet-actions');
+    const close = () => {
+      sheet.close();
+      sheet.remove();
+      title.focus();
+    };
+    const later = () => {
+      if (!install && !state) hideFor(key, 7);
+      close();
+    };
+    const secondary = button(install ? 'Închide' : 'Mai târziu', 'text', later);
+    if (install) {
+      showUnsupported(details);
+    } else {
+      details.append(make('p', 'Primești notificări despre programările tale.'));
+      actions.append(button('Activează notificările', 'primary', (event) => {
+        close();
+        activate(event);
+      }));
+    }
+    secondary.autofocus = true;
+    actions.append(secondary);
+    sheet.append(heading, details, actions);
+    sheet.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      later();
+    });
+    sheet.addEventListener('keydown', (event) => {
+      if (event.key !== 'Tab') return;
+      const first = actions.firstElementChild;
+      if (first === secondary || document.activeElement === (event.shiftKey ? first : secondary)) {
+        event.preventDefault();
+        (event.shiftKey ? secondary : first).focus();
+      }
+    });
+    target.append(sheet);
+    sheet.showModal();
+    secondary.focus();
+    set(key, 'done');
+  }
+
   async function refresh() {
     const panel = document.querySelector('[data-push-settings]');
     const compact = document.querySelector('[data-push-booked]');
-    const banner = document.querySelector('[data-push-banner]');
     const target = panel || compact;
     if (!target) return;
     const generation = ++current;
@@ -64,10 +119,15 @@
     const status = make('p', '', 'hint');
     status.setAttribute('role', 'status');
     target.replaceChildren(title, content, status);
-    if (banner) banner.hidden = true;
     if (compact) compact.hidden = true;
     if (!supported()) {
-      if (panel) showUnsupported(content);
+      if (panel) {
+        showUnsupported(content);
+        if (canInstallOnIOS() && /Version\/[\d.]+.*Safari\//.test(navigator.userAgent)
+          && !['denied', 'granted'].includes(window.Notification?.permission)) {
+          showSheet(panel, title, true);
+        }
+      }
       return;
     }
 
@@ -99,21 +159,16 @@
     const blocked = () => Notification.permission === 'denied'
       || (Notification.permission === 'default' && Number(get('dismissals')) >= 2);
 
-    const act = async (control, action, errorText, feedback = status) => {
+    const act = async (control, action, errorText) => {
       control.disabled = true;
       control.setAttribute('aria-busy', 'true');
-      feedback.textContent = '';
-      try { await action(); } catch { feedback.textContent = errorText; }
+      status.textContent = '';
+      try { await action(); } catch { status.textContent = errorText; }
       finally { control.disabled = false; control.removeAttribute('aria-busy'); }
     };
 
     const activate = (event) => act(event.currentTarget, async () => {
-      const fromBanner = event.currentTarget.closest('[data-push-banner]');
-      const showResult = (message) => {
-        if (fromBanner && (blocked() || device)) document.querySelector('[data-desk-tab="scan"]')?.click();
-        render(!fromBanner || !!device || blocked(), message);
-        if (fromBanner && !device && !blocked()) banner.querySelector('button')?.focus();
-      };
+      const showResult = (message) => render(true, message);
       if (blocked()) { showResult(); return; }
       // Must be called directly from the user gesture, before any network or worker await.
       const permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
@@ -149,8 +204,7 @@
       }
       [prefs] = await Supa.select('push_preferences', 'select=*&limit=1');
       showResult('Gata, notificările sunt active.');
-    }, 'Nu am putut activa notificările. Încearcă din nou.',
-    event.currentTarget.closest('[data-push-banner]')?.querySelector('[role="status"]') || status);
+    }, 'Nu am putut activa notificările. Încearcă din nou.');
 
     function switches(disabled) {
       const rows = make('div', '', 'push-options');
@@ -181,7 +235,6 @@
     function render(focus = false, message = '') {
       content.replaceChildren();
       status.textContent = message;
-      if (banner) banner.hidden = true;
       if (compact) {
         compact.hidden = (device && !focus) || dismissed('booking');
         if (compact.hidden) return;
@@ -228,14 +281,6 @@
           document.querySelector('[data-view="done"]')?.focus();
         }));
         content.append(make('p', 'Telefonul te va întreba dacă ești de acord. Poți opri oricând de aici.', 'hint'));
-        if (banner && !dismissed('staffBanner')) {
-          banner.hidden = false;
-          const bannerStatus = make('p', '', 'hint');
-          bannerStatus.setAttribute('role', 'status');
-          banner.replaceChildren(make('p', 'Primești pe telefon anunțuri despre programările tale.'),
-            button('Activează notificările', 'primary', activate),
-            button('Mai târziu', 'text', () => { hideFor('staffBanner', 7); banner.hidden = true; }), bannerStatus);
-        }
       }
       if (focus) focusTarget.focus();
     }
@@ -250,6 +295,9 @@
     }
 
     render();
+    if (panel && !subscription && Notification.permission === 'default' && !blocked()) {
+      showSheet(panel, title, false, activate);
+    }
   }
 
   window.AristoPush = { refresh };

@@ -721,8 +721,8 @@ textarea.input { min-height: 104px; padding: 14px 16px; resize: vertical; line-h
 
 /* Web Push settings */
 .push-content { display: grid; gap: .75rem; min-width: 0; }
-.push-settings .btn, .push-banner .btn { min-height: 48px; justify-self: start; white-space: normal; }
-.push-settings .notice, .push-banner { overflow-wrap: anywhere; }
+.push-settings .btn { min-height: 48px; justify-self: start; white-space: normal; }
+.push-settings .notice { overflow-wrap: anywhere; }
 .push-steps { padding-inline-start: 1.5rem; }
 .push-switch.btn {
   display: flex;
@@ -757,5 +757,9 @@ textarea.input { min-height: 104px; padding: 14px 16px; resize: vertical; line-h
 }
 .push-switch[aria-checked="true"] .push-track { border-color: var(--cream); background: var(--olive); }
 .push-switch[aria-checked="true"] .push-track::before { margin-inline-start: auto; background: var(--cream); }
-.push-settings :focus-visible, .push-banner :focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
+.push-settings :focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
 .push-highlight { outline: 3px solid var(--brass); outline-offset: 2px; }
+
+.push-settings-top { margin-bottom: 16px; }
+.push-sheet h2 { font-size: 30px; }
+.push-sheet .btn { min-height: 44px; }
