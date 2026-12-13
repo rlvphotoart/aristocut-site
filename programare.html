@@ -19,6 +19,7 @@
   <script>document.documentElement.classList.replace('no-js', 'js');</script>
   <script src="config.js?v=20261211c" defer></script>
   <script src="supa.js?v=20261211c" defer></script>
+  <script src="push-settings.js" defer></script>
   <script src="ui.js?v=20261211c" defer></script>
   <script src="booking-own.js?v=20261211c" defer></script>
   <script src="sw-update.js" defer></script>
@@ -59,7 +60,7 @@
       <p class="eyebrow">Programare</p>
       <h1 id="book-title">Alege ora <em>care îți convine.</em></h1>
 
-      <div class="panel mt-32" data-mine hidden aria-labelledby="mine-title">
+      <div class="panel mt-32" id="programarile-mele" data-mine hidden aria-labelledby="mine-title">
         <h2 id="mine-title">Programările tale</h2>
         <ul class="appt-list" data-mine-list role="list"></ul>
         <p class="hint" data-mine-hint></p>
@@ -168,6 +169,7 @@
         <a class="btn text" href="./">‹ Acasă</a>
         <a class="btn text" href="https://www.google.com/maps/dir/?api=1&amp;destination=Strada+Ni%C8%9Bu+Vasile+67%2C+Bucure%C8%99ti">Vezi traseul</a>
       </div>
+      <section class="panel mt-16 push-settings" data-push-booked hidden></section>
     </section>
 
     <!-- Not configured yet -->
