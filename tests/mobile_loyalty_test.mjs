@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -29,4 +29,13 @@ test('camera decoder prefers native QR, then local jsQR, then typed code', async
   assert.equal((await window.StaffQR.chooseDecoder(undefined, load)).kind, 'jsqr');
   assert.equal(loads, 1);
   assert.equal((await window.StaffQR.chooseDecoder(undefined, async () => { throw Error(); })).kind, 'typed');
+});
+
+test('Fresha appears only in the historical privacy notice', () => {
+  const dist = new URL('../dist/', import.meta.url);
+  for (const file of readdirSync(dist, { recursive: true })) {
+    if (file === 'confidentialitate.html' || !/\.(?:html|js|webmanifest)$/i.test(file)) continue;
+    assert.doesNotMatch(asset(file), /fresha/i, file);
+  }
+  assert.match(asset('confidentialitate.html'), /https:\/\/www\.fresha\.com\/legal\/privacy/);
 });
