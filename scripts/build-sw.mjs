@@ -48,6 +48,79 @@ const block = [
   "  './',",
   ...files.map((f, i) => `  '${f}'${i < files.length - 1 ? ',' : ''}`),
   '];',
+  String.raw`
+const PUSH_PAGES = {
+  staff_new: 'staff.html', staff_cancelled: 'staff.html', staff_moved: 'staff.html',
+  client_confirmation: 'programare.html', client_reminder: 'programare.html',
+  next_haircut: 'programare.html', test: 'cont.html'
+};
+
+function pushTarget(data) {
+  if (!data || !Object.hasOwn(PUSH_PAGES, data.type) || typeof data.url !== 'string') return null;
+  const target = new URL(data.url, self.registration.scope);
+  const expected = new URL(PUSH_PAGES[data.type], self.registration.scope);
+  return target.origin === expected.origin && target.pathname === expected.pathname ? target : null;
+}
+
+function pushCopy(type, target) {
+  if (type === 'next_haircut') return ['E vremea unui tuns?', 'Au trecut 4 săptămâni. Programează-te.'];
+  if (type === 'test') return ['Notificare de probă', 'Notificările Aristocut sunt active.'];
+  const date = target.searchParams.get('zi') || '';
+  const time = target.searchParams.get('ora') || '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) return null;
+  const day = new Date(date + 'T12:00:00Z');
+  if (Number.isNaN(+day)) return null;
+  const format = (options) => new Intl.DateTimeFormat('ro-RO', { timeZone: 'Europe/Bucharest', ...options }).format(day);
+  const weekday = format({ weekday: 'long' });
+  const when = weekday[0].toUpperCase() + weekday.slice(1) + ', ' + time;
+  switch (type) {
+    case 'staff_new': return ['Programare nouă', when];
+    case 'staff_cancelled': return ['Programare anulată', when];
+    case 'staff_moved': return ['Programare mutată', 'Acum ' + weekday + ', ' + time];
+    case 'client_confirmation':
+      return ['Programarea ta e confirmată', weekday[0].toUpperCase() + weekday.slice(1) + ', '
+        + format({ day: 'numeric', month: 'short' }) + ', ' + time + ' · Aristocut'];
+    case 'client_reminder': return ['Ne vedem în 2 ore', 'Azi la ' + time + ', Nițu Vasile 67'];
+  }
+}
+
+self.addEventListener('push', (event) => {
+  let data;
+  let target;
+  try {
+    data = event.data?.json();
+    target = pushTarget(data);
+  } catch { return; }
+  if (!target) return;
+  const copy = pushCopy(data.type, target);
+  if (!copy) return;
+  const icon = new URL('assets/icon-192.png', self.registration.scope).href;
+  event.waitUntil(self.registration.showNotification(copy[0], {
+    body: copy[1], icon, badge: icon, data,
+    tag: data.type + ':' + (target.searchParams.get('id') || target.searchParams.get('tag') || '')
+  }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = pushTarget(event.notification.data);
+  if (!target) return;
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const exact = windows.find((client) => client.url === target.href);
+    if (exact) return exact.focus();
+    const samePage = windows.find((client) => {
+      const current = new URL(client.url);
+      return current.origin === target.origin && current.pathname === target.pathname;
+    });
+    if (samePage) {
+      const navigated = await samePage.navigate(target.href).catch(() => null);
+      if (navigated) return navigated.focus();
+    }
+    return self.clients.openWindow(target.href);
+  })());
+});
+`.trim(),
   '// END generated'
 ].join('\n');
 

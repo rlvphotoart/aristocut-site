@@ -554,6 +554,7 @@
         return;
       }
       show('account');
+      window.AristoPush?.refresh();
       await loadAccount();
       refreshQr();
     } catch (err) {

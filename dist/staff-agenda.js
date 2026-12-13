@@ -101,6 +101,7 @@ window.AristoAgenda = (() => {
     scroll.scrollTop = day === todayKey() ? Math.max(0, position(Math.min(now, close) - 60, open)) : 0;
     scrollOnShow = false;
   };
+  let pushEntry = null;
   const renderCard = (card, open) => {
     const name = card.status === 'block' ? 'Timp blocat' : card.client || 'Client';
     const range = `${time(card.start)}–${time(card.end)}`;
@@ -108,6 +109,7 @@ window.AristoAgenda = (() => {
     const node = button('', `agenda-card is-${card.status}`);
     node.setAttribute('aria-label', [range, name, card.service_name, STATUS[card.status]].filter(Boolean).join(', '));
     node.dataset.entry = `${card.status === 'block' ? 'block' : 'booking'}-${card.id}`;
+    if (node.dataset.entry === pushEntry) node.classList.add('push-highlight');
     node.style.top = position(card.displayStart, open) + 'px';
     node.style.height = height + 'px';
     node.style.left = (100 * card.lane / card.lanes) + '%';
@@ -512,7 +514,13 @@ window.AristoAgenda = (() => {
 
   return {
     show: () => { if (day) { updateNow(); placeScroll(); } },
-    start: () => { barber = null; return load(todayKey()); },
+    start: async (targetDay) => {
+      barber = null;
+      const id = new URLSearchParams(location.search).get('id');
+      pushEntry = targetDay && /^\d+$/.test(id || '') ? 'booking-' + id : null;
+      await load(targetDay || todayKey());
+      if (pushEntry) grid.querySelector('.push-highlight')?.scrollIntoView?.({ block: 'center' });
+    },
     stop: () => {
       ++req;
       day = loadedDay = loadedAt = data = barber = selected = null;

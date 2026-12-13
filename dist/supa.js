@@ -9,6 +9,7 @@ window.Supa = (() => {
   const base = cfg.supabaseUrl;
   const STORE = 'aristocut.session';
   const SUMMARY = 'aristocut.summary';   // last Contul meu summary, cached for the home page
+  const PUSH_RETURN = 'aristocut.push.return';
   const MODE = 'aristocut.mode';         // staff accounts: 'client' or 'staff', chosen once per sign-in
 
   class SupaError extends Error {
@@ -68,6 +69,16 @@ window.Supa = (() => {
   };
 
   // Google returns to this page with #access_token=… (implicit flow). Store it and clean the URL.
+  try {
+    if (location.hash.includes('access_token=')) {
+      const pending = JSON.parse(sessionStorage.getItem(PUSH_RETURN));
+      sessionStorage.removeItem(PUSH_RETURN);
+      if (pending?.path === location.pathname && Date.now() - pending.savedAt < 15 * 60 * 1000) {
+        history.replaceState(null, '', location.pathname + pending.search + location.hash);
+      }
+    }
+  } catch { /* private mode */ }
+
   const consumeRedirect = async () => {
     if (!location.hash.includes('access_token=') && !location.hash.includes('error=')) return null;
     const p = new URLSearchParams(location.hash.slice(1));
@@ -93,6 +104,14 @@ window.Supa = (() => {
     sendCode: (email) => request('/auth/v1/otp', { method: 'POST', body: { email, create_user: true } }),
     verifyCode: async (email, token) => store(await request('/auth/v1/verify', { method: 'POST', body: { type: 'email', email, token } })),
     signInWithGoogle: (returnTo = location.origin + location.pathname) => {
+      const target = new URLSearchParams(location.search);
+      if (target.has('zi') && target.has('ora')) {
+        try {
+          sessionStorage.setItem(PUSH_RETURN, JSON.stringify({
+            path: location.pathname, search: location.search, savedAt: Date.now()
+          }));
+        } catch { /* private mode */ }
+      }
       location.href = `${base}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(returnTo)}`;
     },
     signOut: async () => {
@@ -119,6 +138,12 @@ window.Supa = (() => {
     rpcPublic: (name, args = {}) => request(`/rest/v1/rpc/${name}`, { method: 'POST', body: args }),
     selectPublic: (table, query) => request(`/rest/v1/${table}?${query}`),
     select: (table, query) => authed((t) => request(`/rest/v1/${table}?${query}`, { token: t })),
+    pushKey: () => request('/functions/v1/push-send'),
+    insert: (table, body, ignore = false) => authed((t) => request(`/rest/v1/${table}`, {
+      method: 'POST', body, token: t,
+      headers: { Prefer: ignore ? 'resolution=ignore-duplicates,return=minimal' : 'return=representation' }
+    })),
+    remove: (table, query) => authed((t) => request(`/rest/v1/${table}?${query}`, { method: 'DELETE', token: t })),
     update: (table, query, patch) => authed((t) => request(`/rest/v1/${table}?${query}`, { method: 'PATCH', body: patch, token: t, headers: { Prefer: 'return=minimal' } }))
   };
 })();
