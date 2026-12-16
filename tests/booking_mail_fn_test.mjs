@@ -42,12 +42,12 @@ const server = http.createServer(async (req, res) => {
 });
 await new Promise((r) => server.listen(0, r));
 const base = `http://127.0.0.1:${server.address().port}`;
-Object.assign(process.env, { SUPABASE_URL: base, SUPABASE_SERVICE_ROLE_KEY: 'service-key', BREVO_API_KEY: 'brevo-test-key', BREVO_API_BASE: `${base}/v3` });
+Object.assign(process.env, { MAIL_WORKER_TOKEN: 'local-test-worker-token', SUPABASE_URL: base, SUPABASE_SERVICE_ROLE_KEY: 'service-key', BREVO_API_KEY: 'brevo-test-key', BREVO_API_BASE: `${base}/v3` });
 
 let handler;
 globalThis.Deno = { env: { get: (k) => process.env[k] }, serve: (h) => { handler = h; } };
 await import(FN);
-const call = async () => { const r = await handler(new Request('http://localhost/', { method: 'POST', body: '{}' })); return { status: r.status, body: await r.json() }; };
+const call = async () => { const r = await handler(new Request('http://localhost/', { method: 'POST', headers: { 'X-Mail-Token': 'local-test-worker-token' }, body: '{}' })); return { status: r.status, body: await r.json() }; };
 
 let fails = 0;
 const check = (name, ok, got = '') => { console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : `: ${got}`}`); if (!ok) fails++; };
