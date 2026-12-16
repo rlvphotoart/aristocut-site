@@ -23,8 +23,18 @@ select public.mail_kick();
 select pg_temp.check_mail((select count(*) = 2 from net.requests), 'both workers are called with work pending');
 select pg_temp.check_mail((select bool_and(headers ->> 'X-Mail-Token' = 'synthetic-worker-token'
   and headers ->> 'Content-Type' = 'application/json') from net.requests), 'both SQL callers send the credential');
-select pg_temp.check_mail(not has_function_privilege('anon', 'public.mail_kick()', 'EXECUTE')
-  and not has_function_privilege('authenticated', 'public.booking_mail_kick()', 'EXECUTE'), 'kick RPCs stay private');
+select pg_temp.check_mail(not exists (
+  select 1 from (values ('anon'), ('authenticated')) roles(name)
+  cross join (values ('public.mail_kick()'), ('public.booking_mail_kick()'),
+    ('public.booking_mail_jobs()'), ('public.booking_mail_report(bigint,boolean,text)'),
+    ('public.mail_sync_jobs()'), ('public.mail_sync_report(bigint,text,text,text,text)')) funcs(signature)
+  where has_function_privilege(roles.name, funcs.signature, 'EXECUTE')
+), 'neither client role can execute any private mail worker RPC');
+select pg_temp.check_mail(not exists (
+  select 1 from (values ('public.booking_mail_jobs()'), ('public.booking_mail_report(bigint,boolean,text)'),
+    ('public.mail_sync_jobs()'), ('public.mail_sync_report(bigint,text,text,text,text)')) funcs(signature)
+  where not has_function_privilege('service_role', funcs.signature, 'EXECUTE')
+), 'service role retains all mail job/report RPCs');
 select pg_temp.check_mail(not has_table_privilege('anon', 'vault.decrypted_secrets', 'SELECT')
   and not has_table_privilege('authenticated', 'vault.decrypted_secrets', 'SELECT'), 'clients cannot read Vault');
 
