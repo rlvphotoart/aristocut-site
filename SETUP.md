@@ -296,7 +296,10 @@ nu execută curățarea și nu schimbă jobul lunar `aristocut-retention`.
 
 La prima rulare lunară după 12 luni de la `ends_at`, pentru programările cu `client_id is null`
 (în orice stare), `guest_name` devine `Client`, iar `note` devine `null`. Prima rulare
-acoperă și istoricul existent. Serviciul, frizerul, orele și starea se păstrează; programările
+acoperă și istoricul existent. Se șterg și rândurile din coada `booking_mail` legate de aceste
+programări: conțin copii ale numelui în `payload.client`, chiar dacă emailul a fost deja trimis.
+Aceasta curăță copia din baza de date, fără a retrage emailuri din căsuțele destinatarilor.
+Serviciul, frizerul, orele și starea se păstrează; programările
 asociate conturilor urmează regulile existente de ștergere a contului. Valoarea întoarsă
 de funcție rămâne numărul de conturi șterse.
 
@@ -307,8 +310,11 @@ select count(*) as guest_bookings_pending_anonymisation
 from public.appointments
 where client_id is null and ends_at < now() - interval '12 months'
   and (guest_name is distinct from 'Client' or note is not null);
+select count(*) as expired_guest_mail_snapshots
+from public.booking_mail m join public.appointments a on a.id = m.appointment_id
+where a.client_id is null and a.ends_at < now() - interval '12 months';
 ```
-Numărul trebuie să fie zero imediat după o rulare reușită a curățării. Nu apela manual
+Ambele numere trebuie să fie zero imediat după o rulare reușită a curățării. Nu apela manual
 `purge_inactive_accounts()` fără aprobare: șterge și conturi inactive conform regulilor existente.
 Pentru oprire, o migrare nouă poate restaura definiția anterioară a funcției; numele și notele
 deja eliminate nu se restaurează.

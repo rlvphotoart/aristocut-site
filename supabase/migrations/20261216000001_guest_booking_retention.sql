@@ -19,6 +19,12 @@ begin
     returning u.id
   ) select count(*) into v_count from gone;
   delete from public.visit_codes where expires_at < now() - interval '1 day';
+  -- The outbox freezes the guest name in payload.client; clearing appointments
+  -- alone would leave that identifying copy behind, even for already-cleared rows.
+  delete from public.booking_mail m
+   using public.appointments a
+   where m.appointment_id = a.id and a.client_id is null
+     and a.ends_at < now() - interval '12 months';
   -- All statuses qualify, including old bookings never marked done/no_show.
   -- Avoid rewriting rows already anonymised by a previous run.
   update public.appointments
