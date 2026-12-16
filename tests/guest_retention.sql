@@ -30,7 +30,7 @@ create temporary table retention_before as select * from public.appointments;
 -- The email outbox freezes the guest name independently of appointments.
 insert into public.booking_mail (appointment_id, recipient_id, role, kind, payload, sent_at)
 select a.id, a.barber_id, 'barber', 'booked', public.booking_mail_payload(a), now()
-from retention_before a;
+from public.appointments a;
 create temporary table retention_mail_before as select * from public.booking_mail;
 
 select public.purge_inactive_accounts();
