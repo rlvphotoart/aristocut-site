@@ -81,6 +81,29 @@ node --test tests/mobile_loyalty_test.mjs tests/staff_timeline_test.mjs tests/st
 
 Booking, accounts and loyalty need the Supabase project. Without it, those pages show their "coming soon" state. Every push and pull request runs [**Site checks**](.github/workflows/site-checks.yml): the service-worker cache check, the front-end tests, and the database tests for bookings, booking emails, push and the monthly summary on Postgres 16.
 
+The account, booking and staff pages declare a meta Content Security Policy before
+any resources, plus `strict-origin-when-cross-origin` referrer policy. Scripts,
+styles, fonts and service workers load from this site; API connections are limited
+to this site and the configured Supabase project (including its WebSocket origin).
+Inline scripts, event handlers, `eval`, frames, objects and base URL changes are
+blocked. Google sign-in uses a top-level redirect through Supabase, so it needs no
+Google script or frame exception. If the Supabase project changes, update the CSP
+in all three HTML files along with `config.js`, then regenerate the service worker.
+GitHub Pages does not supply custom response headers: `frame-ancestors`,
+`X-Frame-Options` and `X-Content-Type-Options` need a hosting/CDN header configuration;
+meta CSP does not add clickjacking protection.
+
+The CSP job uses real Chromium with intercepted Supabase and Google responses:
+it checks injection blocking, email-code sign-in, the OAuth return, booking and
+calendar download, agenda access, local QR fallback and service-worker registration.
+It never calls the live backend. Real email delivery, Google consent and device push
+delivery still require a test account/device smoke check before an approved deploy.
+
+```bash
+npx --prefix tests playwright install chromium
+node --test tests/csp_policy_test.mjs tests/csp_browser_test.mjs
+```
+
 Setting up a fresh copy (Supabase, Brevo, Google sign-in, staff access, @aristocut.ro email forwarding, own bookings) is a step-by-step guide in [`SETUP.md`](SETUP.md). The one-page guide for barbers is [`docs/lansare/ghid-frizeri.md`](docs/lansare/ghid-frizeri.md).
 
 ## Privacy

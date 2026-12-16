@@ -2,6 +2,8 @@
 <html lang="ro" class="no-js">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://acsdgzkqitjlvmcsxiav.supabase.co wss://acsdgzkqitjlvmcsxiav.supabase.co; img-src 'self' data: blob: https://acsdgzkqitjlvmcsxiav.supabase.co; font-src 'self'; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Contul meu la Aristocut: puncte de fidelitate, istoricul vizitelor și codul tău pentru salon.">
   <meta name="theme-color" content="#151c17">
@@ -16,7 +18,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preload" href="assets/fonts/instrument-serif.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
-  <script>document.documentElement.classList.replace('no-js', 'js');</script>
+  <script src="page-init.js"></script>
   <script src="config.js?v=20261211c" defer></script>
   <script src="supa.js?v=20261211c" defer></script>
   <script src="push-settings.js" defer></script>
@@ -186,8 +188,8 @@
           <p class="balance"><span class="balance-num" data-balance>0</span><span class="balance-unit">puncte</span></p>
           <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="700" aria-valuenow="0" aria-labelledby="next-reward" data-progress>
             <div class="progress-fill" data-progress-fill></div>
-            <div class="progress-mark" style="left:calc(500 / 700 * 100%)"><span>500<span class="wide-only"> · Basic</span></span></div>
-            <div class="progress-mark" style="left:calc(100% - 2px)"><span>700<span class="wide-only"> · Premium</span></span></div>
+            <div class="progress-mark progress-mark-basic"><span>500<span class="wide-only"> · Basic</span></span></div>
+            <div class="progress-mark progress-mark-premium"><span>700<span class="wide-only"> · Premium</span></span></div>
           </div>
           <p class="next-reward" id="next-reward" data-next-reward></p>
           <p class="notice" data-next-bonus hidden></p>

@@ -763,3 +763,7 @@ textarea.input { min-height: 104px; padding: 14px 16px; resize: vertical; line-h
 .push-settings-top { margin-bottom: 16px; }
 .push-sheet h2 { font-size: 30px; }
 .push-sheet .btn { min-height: 44px; }
+
+/* Loyalty thresholds; kept in CSS so account pages need no inline styles. */
+.progress-mark-basic { left: calc(500 / 700 * 100%); }
+.progress-mark-premium { left: calc(100% - 2px); }
