@@ -27,6 +27,11 @@ values ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000
         'basic', now() - interval '14 months' - interval '30 minutes',
         now() - interval '14 months', 'done', 'online', 'Account note');
 create temporary table retention_before as select * from public.appointments;
+-- The email outbox freezes the guest name independently of appointments.
+insert into public.booking_mail (appointment_id, recipient_id, role, kind, payload, sent_at)
+select a.id, a.barber_id, 'barber', 'booked', public.booking_mail_payload(a), now()
+from retention_before a;
+create temporary table retention_mail_before as select * from public.booking_mail;
 
 select public.purge_inactive_accounts();
 do $$ begin
@@ -35,7 +40,7 @@ do $$ begin
     raise exception 'Expired guests must lose their names and notes in every status';
   end if;
   if exists (select 1 from retention_fixtures f join public.appointments a using (id)
-             where not f.should_clear and (a.guest_name <> 'Test guest' or a.note <> 'Test note')) then
+             where not f.should_clear and (a.guest_name is distinct from 'Test guest' or a.note is distinct from 'Test note')) then
     raise exception 'Recent, boundary and future guest bookings must be preserved';
   end if;
   if (select count(*) from public.appointments) <> (select count(*) from retention_before) then
@@ -45,6 +50,20 @@ do $$ begin
              where (to_jsonb(a) - 'guest_name' - 'note') <> (to_jsonb(b) - 'guest_name' - 'note')
                 or (b.client_id is not null and to_jsonb(a) <> to_jsonb(b))) then
     raise exception 'Retention must preserve booking statistics and account-linked data';
+  end if;
+end $$;
+
+do $$ begin
+  if exists (select 1 from public.booking_mail m join retention_fixtures f on f.id = m.appointment_id
+             where f.should_clear) then
+    raise exception 'Expired guest mail snapshots must be removed too';
+  end if;
+  if exists (select 1 from retention_mail_before b
+             join retention_before a on a.id = b.appointment_id
+             left join retention_fixtures f on f.id = a.id
+             left join public.booking_mail m on m.id = b.id
+             where not coalesce(f.should_clear, false) and to_jsonb(m) is distinct from to_jsonb(b)) then
+    raise exception 'Recent guest and account-linked mail must be preserved';
   end if;
 end $$;
 
