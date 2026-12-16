@@ -196,8 +196,8 @@ Până atunci, totul e **oprit** (`mail_settings.enabled = false`) și nu se tri
 
 ### Instalare (o singură dată, se poate face înainte de domeniu)
 1. SQL Editor → rulează `supabase/migrations/20261206000002_mail_routes.sql`.
-2. Publică funcția `mail-sync` (Edge Functions → Deploy, cu **Verify JWT dezactivat**: funcția nu primește și nu
-   întoarce date; doar aliniază Cloudflare cu baza de date).
+2. Înainte de publicarea funcției `mail-sync`, configurează autentificarea din secțiunea 12.
+   Publică cu **Verify JWT dezactivat**; apelurile POST sunt autentificate prin `X-Mail-Token`.
 
 ### În ziua în care domeniul e cumpărat (≈20 min)
 1. **Cloudflare** (cont gratuit) → **Add a domain** → `aristocut.ro` → plan **Free**. La registrar (ROTLD/partener),
@@ -274,7 +274,8 @@ Cum merge: un trigger pe `public.appointments` pune emailurile în `public.booki
 Cât timp `booking_mail_settings.enabled` e `false` nu se pune nimic în coadă.
 
 1. SQL Editor → `supabase/migrations/20261212000001_booking_mail.sql`.
-2. Edge Functions → publică `booking-mail` cu **Verify JWT dezactivat** (nu primește și nu întoarce date).
+2. Înainte de publicare, configurează autentificarea din secțiunea 12. Publică `booking-mail` cu
+   **Verify JWT dezactivat**; apelurile POST sunt autentificate prin `X-Mail-Token`.
 3. Brevo → **SMTP & API → API Keys → Generate a new API key** (cheia API, nu cheia SMTP). Supabase → **Edge Functions →
    Secrets** → `BREVO_API_KEY` = cheia. Nu o pune în repo și nu o trimite pe chat.
 4. SQL Editor, cu un expeditor verificat în Brevo (Senders):
@@ -286,3 +287,42 @@ Cât timp `booking_mail_settings.enabled` e `false` nu se pune nimic în coadă.
    select id, role, kind, attempts, sent_at, last_error from public.booking_mail order by id desc limit 10;
    ```
    `sent_at` completat = trimis. `last_error` cu `401` = cheia Brevo greșită; `400 sender` = expeditorul nu e verificat.
+
+## 12. Autentificarea funcțiilor de email (RLV-105)
+
+`booking-mail` și `mail-sync` acceptă numai POST cu antetul privat `X-Mail-Token`.
+Cheia publică Supabase și tokenurile clienților nu autorizează aceste funcții.
+Un token absent sau greșit primește 401 înaintea oricărui apel către baza de date, Brevo sau Cloudflare.
+Lipsa secretului pe server blochează toate apelurile. Verify JWT rămâne dezactivat deoarece apelantul
+este Postgres, autentificat separat prin acest secret.
+
+**Pași pentru proprietar, numai după aprobarea PR-ului și a schimbărilor live:**
+
+1. Generează în managerul de parole un token aleatoriu de cel puțin 32 de octeți, reprezentat hexazecimal.
+   Salvează aceeași valoare în Supabase → **Edge Functions → Secrets**, nume `MAIL_WORKER_TOKEN`,
+   și în **Vault → Secrets**, nume `mail_worker_token`. Folosește câmpurile securizate din dashboard;
+   nu pune valoarea în repo, PR, comentarii, capturi de ecran sau în istoricul SQL Editor.
+   La actualizare, modifică secretul Vault existent; nu crea nume duplicate.
+2. Aplică `supabase/migrations/20261216000001_mail_routes_security.sql` înainte de redeploy.
+   Migrația citește tokenul din Vault pentru ambele apeluri `net.http_post`; nu creează sau schimbă secrete.
+   Funcțiile vechi ignoră antetul suplimentar, deci această ordine păstrează livrarea în timpul actualizării.
+3. Publică ambele funcții, `booking-mail` și `mail-sync`, din același commit aprobat, inclusiv
+   `supabase/functions/_shared/mail-auth.ts`, cu Verify JWT dezactivat.
+4. Verifică faptul că un POST fără token sau cu token greșit primește 401 pentru fiecare funcție.
+   Pentru verificarea livrării folosește o programare de test aprobată și verifică `sent_at`;
+   apelurile cu token valid pot trimite emailuri și modifica rute Cloudflare.
+
+Emailurile eșuate rămân rezervate cinci minute de la încercare. Apelurile repetate în acest interval
+nu consumă încercări suplimentare. Cronul rămâne la cinci minute; limita rămâne cinci încercări în două zile.
+O încercare poate fi preluată și de un trigger ulterior, după expirarea intervalului.
+
+**Verificări locale:** `node --test tests/mail_worker_auth_test.mjs`,
+`node tests/booking_mail_fn_test.mjs` și `bash tests/mail_worker_test.sh` (Postgres local 15+).
+Ultimul test folosește valori sintetice în loc de Vault și înregistrează cererile HTTP local, fără trimitere.
+Suitele vechi care omit migrările de rutare nu verifică această migrație; suita nouă o aplică explicit.
+
+**Recuperare:** repară înainte tokenurile și republică funcțiile securizate din commitul aprobat.
+Nu restaura funcțiile fără autentificare. Pentru o problemă SQL, pregătește o nouă migrație de corecție;
+nu modifica migrațiile deja aplicate. O nepotrivire între cele două valori oprește emailurile până la corectare.
+La rotație, actualizează ambele valori într-o fereastră de mentenanță; emailurile din coadă rămân disponibile
+în limita existentă de două zile. Modificările live și rotația necesită aprobarea proprietarului.

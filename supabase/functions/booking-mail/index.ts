@@ -2,12 +2,15 @@
 //
 // Called by Postgres (pg_net) right after a booking changes and every 5 minutes by pg_cron. The database
 // decides what to send and claims each email before it is sent, so a second call never sends it twice.
-// It needs no caller authentication for that reason, and it never returns addresses or email content.
+// Requires X-Mail-Token from Vault; it never returns addresses or email content.
 //
 // Secrets (Supabase → Edge Functions → Secrets):
+//   MAIL_WORKER_TOKEN   shared with Vault secret mail_worker_token (see SETUP.md)
 //   BREVO_API_KEY   a Brevo API key (SMTP & API → API Keys), not the SMTP key used for sign-in emails
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
 // The sender (booking_mail_settings.from_email) must be a sender verified in Brevo.
+
+import { authorizedMailWorker } from '../_shared/mail-auth.ts';
 
 type Payload = {
   appointment_id: number;
@@ -155,19 +158,21 @@ async function send(settings: Settings, job: Job, m: Mail): Promise<void> {
   if (!res.ok) throw new Error(`brevo HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
 }
 
-Deno.serve(async () => {
+Deno.serve(async (req) => {
+  if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+  if (!authorizedMailWorker(req)) return json({ error: 'unauthorized' }, 401);
   if (!SB_URL || !SB_KEY) return json({ ok: false, error: 'not_configured' }, 500);
   let data: { settings: Settings; jobs: Job[] };
   try {
     data = await rpc('booking_mail_jobs');
-  } catch (e) {
-    return json({ ok: false, error: String(e).slice(0, 200) }, 502);
+  } catch {
+    return json({ ok: false, error: 'mail_failed' }, 502);
   }
   const { settings, jobs } = data;
   if (!settings.enabled) return json({ ok: true, sent: 0, disabled: true });
   if (!BREVO_KEY || !settings.from_email) {
     for (const job of jobs) await rpc('booking_mail_report', { p_id: job.id, p_ok: false, p_error: 'missing BREVO_API_KEY or from_email' }).catch(() => {});
-    return json({ ok: false, error: 'missing BREVO_API_KEY or from_email' }, 500);
+    return json({ ok: false, error: 'not_configured' }, 500);
   }
   let sent = 0;
   let failed = 0;

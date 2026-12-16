@@ -2,13 +2,16 @@
 //
 // Called by Postgres (pg_net) right after a staff change and every 10 minutes by pg_cron. The database
 // decides what should exist; this function only makes Cloudflare match, so calling it twice is harmless.
-// It needs no caller authentication for that reason, and it never returns addresses or emails.
+// Requires X-Mail-Token from Vault; it never returns addresses or emails.
 //
 // Secrets (Supabase → Edge Functions → Secrets):
+//   MAIL_WORKER_TOKEN   shared with Vault secret mail_worker_token (see SETUP.md)
 //   CLOUDFLARE_API_TOKEN   token with Zone › Email Routing Rules: Edit and Account › Email Routing Addresses: Edit
 //   CLOUDFLARE_ACCOUNT_ID  the Cloudflare account that holds aristocut.ro
 //   CLOUDFLARE_ZONE_ID     the aristocut.ro zone
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
+
+import { authorizedMailWorker } from '../_shared/mail-auth.ts';
 
 type Route = {
   id: number;
@@ -163,10 +166,11 @@ async function sync() {
 
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+  if (!authorizedMailWorker(req)) return json({ error: 'unauthorized' }, 401);
   try {
     return json(await sync());
-  } catch (e) {
-    console.error('mail-sync failed', e);
+  } catch {
+    console.error('mail-sync failed');
     return json({ error: 'sync_failed' }, 500);
   }
 });

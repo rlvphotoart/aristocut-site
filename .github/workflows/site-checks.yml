@@ -31,6 +31,8 @@ jobs:
           node --test tests/staff_agenda_dom_test.mjs tests/push_worker_test.mjs tests/push_delivery_test.mjs tests/push_settings_test.mjs
       - name: booking-mail Edge Function sends and reports correctly (fake Supabase and Brevo)
         run: node tests/booking_mail_fn_test.mjs
+      - name: Mail workers require a private credential before external calls
+        run: node --test tests/mail_worker_auth_test.mjs
 
   month-summary:
     runs-on: ubuntu-latest
@@ -57,3 +59,5 @@ jobs:
         run: bash tests/booking_mail_test.sh
       - name: Web Push queue, preferences and account deletion
         run: bash tests/push_test.sh
+      - name: Mail worker credentials and five-minute retries (synthetic Vault and HTTP)
+        run: bash tests/mail_worker_test.sh
