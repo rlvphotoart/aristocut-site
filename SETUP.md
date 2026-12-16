@@ -286,3 +286,34 @@ Cât timp `booking_mail_settings.enabled` e `false` nu se pune nimic în coadă.
    select id, role, kind, attempts, sent_at, last_error from public.booking_mail order by id desc limit 10;
    ```
    `sent_at` completat = trimis. `last_error` cu `401` = cheia Brevo greșită; `400 sender` = expeditorul nu e verificat.
+
+## 12. Retenția programărilor fără cont (RLV-104)
+
+**Doar după aprobarea proprietarului:** aplică
+`supabase/migrations/20261216000001_guest_booking_retention.sql` înainte de a publica
+politica de confidențialitate actualizată. Migrarea înlocuiește funcția de curățare;
+nu execută curățarea și nu schimbă jobul lunar `aristocut-retention`.
+
+La prima rulare lunară după 12 luni de la `ends_at`, pentru programările cu `client_id is null`
+(în orice stare), `guest_name` devine `Client`, iar `note` devine `null`. Prima rulare
+acoperă și istoricul existent. Serviciul, frizerul, orele și starea se păstrează; programările
+asociate conturilor urmează regulile existente de ștergere a contului. Valoarea întoarsă
+de funcție rămâne numărul de conturi șterse.
+
+Verificări fără date personale, după aplicarea aprobată:
+```sql
+select jobname, schedule, active from cron.job where jobname = 'aristocut-retention';
+select count(*) as guest_bookings_pending_anonymisation
+from public.appointments
+where client_id is null and ends_at < now() - interval '12 months'
+  and (guest_name is distinct from 'Client' or note is not null);
+```
+Numărul trebuie să fie zero imediat după o rulare reușită a curățării. Nu apela manual
+`purge_inactive_accounts()` fără aprobare: șterge și conturi inactive conform regulilor existente.
+Pentru oprire, o migrare nouă poate restaura definiția anterioară a funcției; numele și notele
+deja eliminate nu se restaurează.
+
+Înainte de publicare, proprietarul completează datele operatorului și adresa de contact încă
+marcate cu `[ … ]` în `dist/confidentialitate.html`, confirmă perioada propusă de 12 luni
+și verifică adresele @aristocut.ro cu Cloudflare Email Routing activat. Personalul trebuie să
+poată indica politica și să preia cererile clienților fără cont la telefon sau în salon.
