@@ -197,6 +197,7 @@ check "clients cannot use the staff lookup" "yes" "$(has not_staff "$(err authen
 check "looking up a service does not consume the loyalty code" "premium" "$(as authenticated $BOGDAN "select public.staff_lookup('A1B2C3')->>'booked_service'")"
 
 # ── Data protection ────────────────────────────────────────────────
+run -f tests/guest_retention.sql
 check "clients cannot read appointments directly"  "yes" "$(has 'permission denied' "$(err authenticated $ANA "select count(*) from public.appointments")")"
 pub=$(as anon "" "select public.available_slots('$DAY', 'basic')")
 check "free slots never carry client data"         "no"  "$( (grep -qi 'ana\|0722\|popescu' <<<"$pub" && echo yes) || echo no)"
